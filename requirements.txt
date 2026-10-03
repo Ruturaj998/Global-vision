@@ -1,0 +1,8 @@
+country_converter
+jupyter
+matplotlib
+numpy
+pandas
+plotly
+scipy
+seaborn

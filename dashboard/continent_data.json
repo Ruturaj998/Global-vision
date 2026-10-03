@@ -1,0 +1,79 @@
+[
+    {
+        "continent": "Antarctica",
+        "start_year": 1900,
+        "end_year": 2013,
+        "starting_temperature": 1.217,
+        "ending_temperature": 2.7112,
+        "temperature_change": 1.4942,
+        "warming_rate_per_decade": 0.166369,
+        "r_squared": 0.69633,
+        "p_value": 9.286313827539129e-31
+    },
+    {
+        "continent": "Asia",
+        "start_year": 1900,
+        "end_year": 2013,
+        "starting_temperature": 18.6902,
+        "ending_temperature": 20.6808,
+        "temperature_change": 1.9905,
+        "warming_rate_per_decade": 0.114423,
+        "r_squared": 0.641497,
+        "p_value": 1.0525489677989878e-26
+    },
+    {
+        "continent": "Europe",
+        "start_year": 1900,
+        "end_year": 2013,
+        "starting_temperature": 7.8645,
+        "ending_temperature": 9.3763,
+        "temperature_change": 1.5118,
+        "warming_rate_per_decade": 0.105742,
+        "r_squared": 0.36701,
+        "p_value": 9.245239254010023e-13
+    },
+    {
+        "continent": "North America",
+        "start_year": 1900,
+        "end_year": 2013,
+        "starting_temperature": 23.0181,
+        "ending_temperature": 24.136,
+        "temperature_change": 1.1178,
+        "warming_rate_per_decade": 0.104026,
+        "r_squared": 0.71308,
+        "p_value": 3.82722815115116e-32
+    },
+    {
+        "continent": "Oceania",
+        "start_year": 1900,
+        "end_year": 2013,
+        "starting_temperature": 24.2221,
+        "ending_temperature": 25.6638,
+        "temperature_change": 1.4417,
+        "warming_rate_per_decade": 0.102194,
+        "r_squared": 0.851386,
+        "p_value": 3.5149531296550264e-48
+    },
+    {
+        "continent": "South America",
+        "start_year": 1900,
+        "end_year": 2013,
+        "starting_temperature": 20.5071,
+        "ending_temperature": 20.7963,
+        "temperature_change": 0.2892,
+        "warming_rate_per_decade": 0.094216,
+        "r_squared": 0.705723,
+        "p_value": 1.5879268678071802e-31
+    },
+    {
+        "continent": "Africa",
+        "start_year": 1900,
+        "end_year": 2013,
+        "starting_temperature": 23.9947,
+        "ending_temperature": 24.6659,
+        "temperature_change": 0.6712,
+        "warming_rate_per_decade": 0.051288,
+        "r_squared": 0.281733,
+        "p_value": 1.2422459938498781e-09
+    }
+]

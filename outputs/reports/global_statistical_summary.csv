@@ -1,0 +1,10 @@
+Metric,Value
+Mean Temperature,15.312862889393843
+Median Temperature,17.852838296285583
+Standard Deviation,4.240843694367833
+Variance,17.98475524005941
+Year-Temperature Correlation,0.9109743270110043
+Regression Slope (°C/year),0.049793454218005975
+Warming Rate (°C/decade),0.4979345421800597
+R²,0.8298742244731543
+P-value,2.640456675525686e-104
