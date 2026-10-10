@@ -3733,7 +3733,7 @@ coldest_season = seasonal_summary.loc[
 ]
 
 print("=" * 70)
-print("FINAL CLIMATE CHANGE EDA INSIGHTS")
+print("FINAL GLOBAL VISION INSIGHTS")
 print("=" * 70)
 
 print(
@@ -4154,7 +4154,7 @@ import json
 import os
 
 dashboard_path = os.path.expanduser(
-    "~/Climate_Change_EDA/dashboard"
+    "~/Global-Vision/dashboard"
 )
 
 country_export = []
@@ -4190,7 +4190,7 @@ import json
 import os
 
 dashboard_path = os.path.expanduser(
-    "~/Climate_Change_EDA/dashboard"
+    "~/Global-Vision/dashboard"
 )
 
 seasonal_export = []
@@ -4225,7 +4225,7 @@ import json
 import os
 
 dashboard_path = os.path.expanduser(
-    "~/Climate_Change_EDA/dashboard"
+    "~/Global-Vision/dashboard"
 )
 
 # Create clean summary dictionary
@@ -4265,7 +4265,7 @@ import json
 import os
 
 dashboard_path = os.path.expanduser(
-    "~/Climate_Change_EDA/dashboard"
+    "~/Global-Vision/dashboard"
 )
 
 # ------------------------------------------------------------

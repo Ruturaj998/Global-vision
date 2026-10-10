@@ -1,0 +1,7 @@
+version: "3.8"
+services:
+  dashboard:
+    build: .
+    image: global-vision
+    ports:
+      - "8000:80"

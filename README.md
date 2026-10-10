@@ -1,4 +1,4 @@
-# Interactive Climate Data Exploration Platform
+# Global Vision
 
 An interactive, responsive dashboard and data pipeline for analyzing global land temperature trends, anomalies, and statistical shifts from 1750 to 2015. 
 
@@ -77,3 +77,22 @@ Then navigate to `http://localhost:8000` in your web browser.
 
 ## License
 MIT License. Dataset derived from the Berkeley Earth Surface Temperature Study.
+
+### 4. Run via Docker
+To serve the dashboard using Docker:
+
+Alternatively, use Docker Compose:
+
+Then navigate to  in your web browser.
+
+### 4. Run via Docker
+To serve the dashboard using Docker:
+```bash
+docker build -t global-vision .
+docker run -p 8000:80 global-vision
+```
+Alternatively, use Docker Compose:
+```bash
+docker-compose up -d
+```
+Then navigate to `http://localhost:8000` in your web browser.
