@@ -100,13 +100,6 @@ async function loadDashboardData() {
 // INITIALIZE
 // ============================================================
 
-function safeInit(name, initFunc) {
-    try {
-        initFunc();
-    } catch (e) {
-        console.error(`Error initializing ${name}:`, e);
-    }
-}
 
 function initializeDashboard() {
     // Safely compute missing metrics if they don't exist
@@ -133,32 +126,31 @@ function initializeDashboard() {
         summaryData.warmest_decade_temperature = decData.length > 0 ? (decData.reduce((acc, d) => acc + d.anomaly, 0) / decData.length) : NaN;
     }
 
-    safeInit('ClimateExplorer', initializeClimateExplorer);
-    safeInit('CountryCompare', initializeCountryCompare);
-    safeInit('WhatChanged', initializeWhatChanged);
-    safeInit('DecadeAnalysis', initializeDecadeAnalysis);
-    safeInit('AnomalyHeatmap', initializeAnomalyHeatmap);
-    safeInit('ClimateVolatility', initializeClimateVolatility);
-    safeInit('ExtremeAnomalyDetector', initializeExtremeAnomalyDetector);
-    safeInit('CountryProfile', initializeCountryProfile);
-    safeInit('StatisticalDistribution', initializeStatisticalDistribution);
-    safeInit('SeasonalClimateExplorer', initializeSeasonalClimateExplorer);
-    safeInit('DataQualityPanel', initializeDataQualityPanel);
+    initializeClimateExplorer();
+    initializeCountryCompare();
+    initializeWhatChanged();
+    initializeDecadeAnalysis();
+    initializeAnomalyHeatmap();
+    initializeClimateVolatility();
+    initializeExtremeAnomalyDetector();
+    initializeCountryProfile();
+    initializeStatisticalDistribution();
+    initializeSeasonalClimateExplorer();
+    initializeDataQualityPanel();
 
-    safeInit('KPIs', updateKPIs);
-    safeInit('DataStatus', updateDataStatus);
-    safeInit('GlobalChart', createGlobalChart);
-    safeInit('WorldMap', createWorldMap);
-    safeInit('CountriesDropdown', populateCountries);
-    safeInit('CountryChart', createCountryChart);
-    safeInit('ContinentChart', createContinentChart);
+    updateKPIs();
+    updateDataStatus();
+    createGlobalChart();
+    createWorldMap();
+    populateCountries();
+    createCountryChart();
+    createContinentChart();
     
     // Obsolete SeasonChart removed to avoid errors on non-existent DOM elements
-    // safeInit('SeasonChart', createSeasonChart);
 
-    safeInit('Insights', generateInsights);
-    safeInit('Timeline', setupTimeline);
-    safeInit('Navigation', setupNavigation);
+    generateInsights();
+    setupTimeline();
+    setupNavigation();
 }
 
 // ============================================================
@@ -686,83 +678,7 @@ function createContinentChart() {
 // ============================================================
 
 
-function createSeasonChart() {
-    // The redesigned frontend no longer contains the legacy chart.
-    if (!document.getElementById("seasonChart")) return;
 
-    const seasons =
-        seasonalData.map(
-            d => d.season
-        );
-
-
-
-    const temperatures =
-        seasonalData.map(
-            d => d.temperature
-        );
-
-
-    const anomalies =
-        seasonalData.map(
-            d => d.anomaly
-        );
-
-
-    const traces = [
-
-        {
-
-            x: seasons,
-
-            y: temperatures,
-
-            type: "bar",
-
-            name: "Temperature"
-
-        },
-
-        {
-
-            x: seasons,
-
-            y: anomalies,
-
-            type: "bar",
-
-            name: "Anomaly"
-
-        }
-
-    ];
-
-
-    const layout =
-        chartLayout(
-            "Temperature / Anomaly (°C)"
-        );
-
-
-    layout.barmode = "group";
-
-
-    Plotly.newPlot(
-
-        "seasonChart",
-
-        traces,
-
-        layout,
-
-        {
-            responsive: true,
-            displaylogo: false
-        }
-
-    );
-
-}
 
 
 // ============================================================
