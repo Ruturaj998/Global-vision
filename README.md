@@ -1,98 +1,273 @@
 # Global Vision
 
-An interactive, responsive dashboard and data pipeline for analyzing global land temperature trends, anomalies, and statistical shifts from 1750 to 2015. 
+An interactive, responsive dashboard and scientific data pipeline for analyzing global land temperature trends, anomalies, and statistical shifts from 1750 to 2015.
 
-The project consists of a Python-based ETL pipeline that cleans, validates, and models historical climate data, and a static HTML/JS dashboard powered by Plotly that allows interactive exploration without requiring a live backend.
+The project pairs a Python-based ETL pipeline that cleans, validates, and models historical climate observations with a production-ready, accessible static web application built with Vite and Plotly. The site is optimized for GitHub Pages deployment, search engine discovery (SEO), accessible data exploration, and privacy-conscious analytics.
+
+---
 
 ## Features
 
-1. **Climate Explorer**: Interactive line charts of absolute temperatures and anomalies for Global, Continental, and Country levels. Includes interactive trend lines.
+1. **Climate Explorer**: Interactive line charts of absolute temperatures and anomalies across Global, Continental, and National levels.
 2. **Time-Traveling Map**: A choropleth map that animates global temperature anomalies year-by-year or by decade.
 3. **Country / Period Comparison**: Side-by-side comparative analysis of two geographies with dynamically calculated temperature differences.
-4. **Decade Analysis**: Aggregated warming trends grouped by decade to smooth inter-annual variability and highlight long-term shifts.
+4. **Decade Analysis**: Aggregated warming trends grouped by decade to smooth inter-annual variability and highlight structural shifts.
 5. **Volatility Analysis**: Tracking of the standard deviation and variance of temperatures within decades to measure climate destabilization.
-6. **Extreme Anomaly Detector**: Identification and plotting of outlier years (e.g., beyond 2 standard deviations) to highlight extreme weather years.
-7. **Country Profiles**: Deep-dive statistical summaries for individual nations, including their warmest/coldest years and overall warming rate.
-8. **Statistical Distribution Shift**: Box plots and histograms comparing the distribution of temperature anomalies between two distinct time periods. Dynamically calculates and displays Regression Statistics (Slope, R², P-value approximation).
-9. **Seasonal Climate Explorer**: Analysis of warming trends broken down by meteorological seasons (Winter, Spring, Summer, Autumn).
-10. **Data Quality Panel**: Transparency into the dataset, highlighting missing data, interpolation impacts, and confidence metrics per country.
-11. **CSV Export**: Ability to download the current view's dataset into a CSV file for local scientific use.
+6. **Extreme Anomaly Detector**: Identification and plotting of outlier years (e.g., beyond user-defined temperature thresholds) to highlight severe climate events.
+7. **Country Climate Profiles**: Deep-dive statistical summaries for individual nations, including their warmest/coldest periods and decade rates.
+8. **Statistical Distribution Shift**: Box plots and histograms comparing the distribution of temperature anomalies between two distinct historical eras with dynamic Ordinary Least Squares (OLS) regression metrics (Slope, R², P-value approximation).
+9. **Seasonal Climate Explorer**: Breakdown of warming trends across meteorological seasons (Winter, Spring, Summer, Autumn).
+10. **Data Quality & Provenance**: Transparency into the dataset, highlighting missing data, interpolation boundaries, and confidence metrics per country.
+11. **CSV Export**: Ability to download filtered subsets directly into CSV files for local research.
+12. **Public Website Suite**:
+    - **Custom 404 Error Page (`404.html`)**: Branded with automatic repository-subpath link resolution.
+    - **Frequently Asked Questions (`faq.html`)**: Keyboard-accessible accordion with valid `schema.org` `FAQPage` JSON-LD structured data.
+    - **Contact Page (`contact.html`)**: Accessible direct inquiry form with Formspree email delivery, honeypot spam shielding, and duplicate submit locking.
+    - **Confirmation Page (`thank-you.html`)**: Dedicated success landing page with `noindex` privacy controls.
+    - **Privacy Policy (`privacy.html`)**: Full disclosure of contact handling, Google Analytics 4 telemetry, cookies, and visitor rights.
+    - **SEO Fundamentals**: Unique descriptive titles, canonical tags, Open Graph and Twitter/X cards, `sitemap.xml`, and `robots.txt`.
+
+---
 
 ## Project Structure
 
 ```
+Global-Vision/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml                  # GitHub Actions workflow for automated Pages deployment
 ├── data/
 │   └── raw/
 │       └── global_temperature.csv      # Raw Berkeley Earth temperature dataset
 ├── notebooks/
-│   └── climate_eda_cleaned.py          # Master ETL Data Pipeline
+│   ├── climate_eda_cleaned.py          # Master ETL Data Pipeline
+│   └── climate_eda_cleaned.ipynb       # Exploratory analysis notebook
 ├── dashboard/
 │   ├── index.html                      # Interactive Plotly Dashboard
-│   ├── style.css                       # UI Styling and Layout
-│   ├── script.js                       # Frontend UI Logic & Analytics
-│   └── *.json                          # Exported structured datasets 
+│   ├── 404.html                        # Branded custom 404 page
+│   ├── contact.html                    # Dedicated Contact page
+│   ├── thank-you.html                  # Submission confirmation page
+│   ├── faq.html                        # FAQ page with accessible accordion & schema
+│   ├── privacy.html                    # Comprehensive Privacy Policy
+│   ├── style.css                       # Design tokens, responsive layout, & accessibility focus styles
+│   ├── script.js                       # Frontend dashboard logic & Plotly charts
+│   ├── contact.js                      # Accessible form validation & delivery handler
+│   ├── faq.js                          # WAI-ARIA accessible accordion controller
+│   ├── analytics.js                    # GA4 production integration module
+│   ├── public/                         # Public assets copied to dist/ root
+│   │   ├── favicon.svg                 # Branded SVG favicon
+│   │   ├── og-preview.jpg              # High-resolution (1376x768) social preview image
+│   │   ├── robots.txt                  # Search engine crawl rules & sitemap reference
+│   │   └── sitemap.xml                 # Canonical XML sitemap for public pages
+│   └── *.json                          # Exported structured datasets (copied to dist/ on build)
 ├── outputs/                            # Auto-generated CSV reports & charts
+├── dist/                               # Production build output generated by Vite
+├── .env.example                        # Environment variables template
+├── package.json                        # Node dependencies & scripts
 ├── requirements.txt                    # Python dependencies
+├── vite.config.js                      # Vite multi-page & GitHub Pages configuration
 └── README.md
 ```
 
-## Setup and Execution
+---
 
-### 1. Python Environment (ETL Pipeline)
-The data pipeline requires Python 3.9+. Create a virtual environment and install the dependencies:
+## Local Development & Execution
+
+### 1. Frontend Web Application (Node & Vite)
+
+To run the interactive website locally:
+
 ```bash
-python -m venv venv
+# Install dependencies
+npm install
+
+# Start Vite development server
+npm run dev
+```
+
+Vite will serve the dashboard at `http://localhost:5173/`. In development mode:
+- All pages are accessible (`/`, `/faq.html`, `/contact.html`, `/privacy.html`, `/404.html`, `/thank-you.html`).
+- Google Analytics 4 is automatically suppressed to prevent data pollution.
+- Static JSON datasets in `dashboard/` are hot-reloaded.
+
+To build and preview the production bundle:
+
+```bash
+# Build production bundle to dist/
+npm run build
+
+# Preview production build locally
+npm run preview
+```
+
+### 2. Python Environment (ETL Data Pipeline)
+
+The data pipeline requires Python 3.9+:
+
+```bash
+# Create and activate virtual environment
+python3 -m venv venv
 source venv/bin/activate
+
+# Install required dependencies
 pip install -r requirements.txt
 ```
 
-### 2. Run the Data Pipeline
-To clean the data, generate the JSON datasets, and perform the baseline regressions:
+To run the full data pipeline and regenerate the structured JSON datasets:
+
 ```bash
 cd notebooks
 python climate_eda_cleaned.py
 ```
-This ensures the `dashboard/*.json` files are freshly generated and statistically valid.
 
-### 3. Run the Dashboard
-Since the dashboard fetches local JSON files via the `fetch()` API, you need to serve the directory to prevent CORS errors:
-```bash
-cd ../dashboard
-python -m http.server 8000
-```
-Then navigate to `http://localhost:8000` in your web browser.
+This updates all `dashboard/*.json` datasets based on the raw Berkeley Earth observations.
+
+
+---
+
+## GitHub Pages Deployment
+
+The repository includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) that automatically builds and deploys the site to GitHub Pages on every push to `main`.
+
+### Deployment Setup Steps
+
+1. **Enable GitHub Pages**:
+   - Go to your repository on GitHub: `https://github.com/<username>/Global-Vision`.
+   - Navigate to **Settings** → **Pages**.
+   - Under **Build and deployment** → **Source**, select **GitHub Actions**.
+2. **Push to `main`**:
+   - Push your commits to `main`. The `Deploy Global Vision to GitHub Pages` workflow will run automatically.
+3. **Verify the Site URL**:
+   - For standard GitHub Pages project sites, your site will be live at:
+     ```
+     https://<username>.github.io/Global-Vision/
+     ```
+   - Vite is configured to automatically set the base path to `/Global-Vision/` during production builds. If you configure a custom domain (e.g. `https://globalvision.org`), set `VITE_BASE_PATH=/` in your environment or repository secrets.
+
+---
+
+## Contact Form Setup (Formspree Integration)
+
+Global Vision uses [Formspree](https://formspree.io) to deliver contact submissions directly to your email without exposing private SMTP credentials or backend servers.
+
+### Configuration Steps
+
+1. Create a free account at [formspree.io](https://formspree.io).
+2. Click **+ New Form**, give it a name (e.g., `Global Vision Contact`), and set your notification email.
+3. Formspree will provide a unique endpoint URL, formatted as:
+   ```
+   https://formspree.io/f/mqkenzyv
+   ```
+4. **Configure the Endpoint**:
+   - **Local Builds**: Copy `.env.example` to `.env` and set:
+     ```env
+     VITE_FORMSPREE_ENDPOINT=https://formspree.io/f/YOUR_ACTUAL_FORM_ID
+     ```
+   - **GitHub Pages Builds**: Add a Repository Secret:
+     - Go to repository **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
+     - Name: `VITE_FORMSPREE_ENDPOINT`
+     - Value: `https://formspree.io/f/YOUR_ACTUAL_FORM_ID`
+   - Re-run the deployment workflow.
+5. **Testing & Behavior**:
+   - Submissions undergo client-side validation (name, email format, minimum message length).
+   - Submissions include a hidden honeypot field (`_gotcha`) to trap bots.
+   - The submit button is locked during transit to prevent double submissions.
+   - Only on confirmed HTTP success (`response.ok`), the user is redirected to `thank-you.html`.
+   - On error (rate limit, network failure, or invalid payload), a clear accessible error banner is shown and no redirect occurs.
+
+---
+
+## Google Analytics 4 (GA4) Integration
+
+Global Vision includes a production-only, privacy-conscious Google Analytics 4 integration (`dashboard/analytics.js`).
+
+### Configuration Steps
+
+1. **Create a GA4 Property**:
+   - Visit [analytics.google.com](https://analytics.google.com) and create or select your Analytics account.
+   - Under **Admin** → **Data Streams**, select **Web**.
+   - Enter your website URL (`https://<username>.github.io/Global-Vision/`) and Stream Name.
+   - Copy your **Measurement ID** (formatted as `G-XXXXXXXXXX`).
+2. **Configure the Environment Variable**:
+   - Vite environment variables must be supplied at **build time**:
+     - **Local Build**: Add `VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX` to `.env`.
+     - **GitHub Actions**: Add a secret in repository **Settings** → **Secrets and variables** → **Actions**:
+       - Name: `VITE_GA_MEASUREMENT_ID`
+       - Value: `G-XXXXXXXXXX`
+3. **Verify Tracking**:
+   - Open the production site.
+   - Open Google Analytics → **Reports** → **Realtime** to confirm incoming visits.
+   - Alternatively, enable Google Analytics Debugger Chrome extension to inspect events in GA4 **DebugView**.
+4. **Privacy Safeguards**:
+   - GA4 is suppressed in development mode (`import.meta.env.DEV`).
+   - IP anonymization is permanently enabled.
+   - Form inputs, names, emails, and message contents are strictly excluded from analytics events.
+
+---
+
+## Google Search Console & Sitemap Readiness
+
+Global Vision generates a search-engine-ready site with static metadata and an XML sitemap.
+
+### Google Search Console Setup Steps
+
+1. Open [Google Search Console](https://search.google.com/search-console).
+2. Choose **URL prefix** and enter your production site URL:
+   ```
+   https://<username>.github.io/Global-Vision/
+   ```
+3. **Complete Ownership Verification**:
+   - **Method A (HTML Tag)**: Copy the verification meta tag provided by Google and paste it into the `<head>` of `dashboard/index.html`, rebuild, and deploy.
+   - **Method B (HTML File)**: Download Google's verification HTML file (e.g., `google12345.html`), place it inside `dashboard/public/`, rebuild, and deploy. The file will be available at your site root.
+   - Click **Verify** in Search Console.
+4. **Submit Sitemap**:
+   - In Search Console, select your property and navigate to **Sitemaps** in the left sidebar.
+   - Under *Add a new sitemap*, enter:
+     ```
+     sitemap.xml
+     ```
+   - Click **Submit**.
+5. **Verify Indexing Status**:
+   - Review the *Submitted sitemaps* table. Search Console will report "Success" and show the number of discovered URLs (`/`, `/faq.html`, `/contact.html`, `/privacy.html`).
+   - Conversion pages (`thank-you.html`) and error pages (`404.html`) are purposefully excluded and marked with `noindex`.
+
+---
 
 ## Methodology & Limitations
 
 ### Data Cleaning and Validation
 - **Duplicate Prevention**: Aggregates average temperatures grouping by strictly unique `(Country, Year)` and `(Country, Year, Season)` tuples.
-- **Continent Exclusion**: Ensures geographic aggregate regions (e.g. "Africa", "Asia") present in the raw data's 'Country' column are strictly excluded from country-level datasets to prevent statistical double-counting.
-- **Year-over-Year (YoY) Change**: Explicitly calculates differences between *consecutive* observation years only. If there is a gap in data, YoY change is safely omitted rather than comparing disjointed years.
-- **Missing Data Handling**: Temperatures are interpolated via linear interpolation limited to 12 months. Any years with less than valid confidence are dropped from aggregations.
+- **Continent Exclusion**: Geographic aggregate regions (e.g., "Africa", "Asia") present in raw source tables are excluded from country-level datasets to prevent double-counting.
+- **Year-over-Year (YoY) Change**: Explicitly calculates differences between *consecutive* observation years only. If there is a gap in records, YoY change is safely omitted rather than comparing non-adjacent years.
+- **Missing Data Handling**: Temperatures are interpolated via linear interpolation limited to a maximum of 12 consecutive months. Station years without sufficient confidence are dropped.
 
 ### Statistical Validity
 - Linear regression models on the backend utilize `scipy.stats.linregress` and frontend dynamic models compute exact Sum of Squares to produce standard R², Sample Size (N), Slope, and Warming Rates per Decade.
-- **P-Value Approximations**: Frontend p-values use a student-t distribution approximation via an `erfc` numerical integration polynomial when providing dynamic regression stats. 
-- **Causality Warning**: This platform highlights *observational correlations* and *trends*. It does not calculate causal attribution for climate change. All regression models are purely descriptive linear trendlines over time.
+- **P-Value Approximations**: Dynamic regression stats use a student-t distribution approximation via an `erfc` numerical integration polynomial.
+- **Causality Warning**: This platform highlights *observational correlations* and *trends*. It does not calculate greenhouse gas forcing coefficients or attribute causality. All regression models are descriptive linear trendlines over time.
+
+---
+
+## Verification & Quality Assurance
+
+Run the built-in quality checks before committing or releasing:
+
+```bash
+# 1. Check JavaScript syntax
+node --check dashboard/script.js
+node --check dashboard/contact.js
+node --check dashboard/faq.js
+node --check dashboard/analytics.js
+
+# 2. Build production assets
+npm run build
+
+# 3. Verify dist output
+ls -la dist/
+```
+
+---
 
 ## License
+
 MIT License. Dataset derived from the Berkeley Earth Surface Temperature Study.
-
-### 4. Run via Docker
-To serve the dashboard using Docker:
-
-Alternatively, use Docker Compose:
-
-Then navigate to  in your web browser.
-
-### 4. Run via Docker
-To serve the dashboard using Docker:
-```bash
-docker build -t global-vision .
-docker run -p 8000:80 global-vision
-```
-Alternatively, use Docker Compose:
-```bash
-docker-compose up -d
-```
-Then navigate to `http://localhost:8000` in your web browser.

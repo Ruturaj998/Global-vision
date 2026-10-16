@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frequently Asked Questions | Global Vision — Climate Data Methodology</title>
+    <meta name="description" content="Methodological, statistical, and operational answers regarding Global Vision's historical land temperature data (1750–2015), baseline anomalies, and analysis limitations.">
+    <link rel="canonical" href="https://ruturaj998.github.io/Global-Vision/faq.html">
+
+    <!-- Open Graph Metadata -->
+    <meta property="og:title" content="FAQ | Global Vision — Climate Data Methodology & Analysis">
+    <meta property="og:description" content="Explore factual answers regarding historical temperature anomalies, Berkeley Earth datasets, statistical calculations, and analytical limitations.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://ruturaj998.github.io/Global-Vision/faq.html">
+    <meta property="og:image" content="https://ruturaj998.github.io/Global-Vision/og-preview.jpg">
+    <meta property="og:image:width" content="1376">
+    <meta property="og:image:height" content="768">
+    <meta property="og:image:alt" content="Global Vision interactive climate analytics platform dashboard preview">
+
+    <!-- Twitter/X Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FAQ | Global Vision — Climate Data Methodology & Analysis">
+    <meta name="twitter:description" content="Explore factual answers regarding historical temperature anomalies, Berkeley Earth datasets, statistical calculations, and analytical limitations.">
+    <meta name="twitter:image" content="https://ruturaj998.github.io/Global-Vision/og-preview.jpg">
+    <meta name="twitter:image:alt" content="Global Vision interactive climate analytics platform preview banner">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <!-- Fonts (DM Serif Display, Inter, JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Anti-FOUC Theme Script -->
+    <script>
+        (function() {
+            try {
+                var savedTheme = localStorage.getItem('global_vision_theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Structured Data (JSON-LD FAQPage) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Global Vision and what is its purpose?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Global Vision is an interactive, responsive exploratory data analysis (EDA) dashboard and analytical pipeline. It allows researchers, students, and citizens to inspect historical land surface temperature trends, compute decadal warming shifts, and examine temperature anomalies across global, continental, and national geographies without requiring a live server backend."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where does the climate dataset originate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The underlying dataset is derived from the Berkeley Earth Surface Temperature Study, an internationally recognized climate research project that aggregates millions of terrestrial weather station temperature observations into homogenized monthly and annual records."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What exact date range is covered by the data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The complete dataset contains records spanning from 1750 to 2015. Early observations (1750 through the mid-19th century) cover fewer monitoring stations located primarily in Europe and North America, whereas 20th and 21st century records provide dense, comprehensive global coverage."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a temperature anomaly and how is the baseline calculated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A temperature anomaly is the difference in degrees Celsius (°C) between an observed temperature and a long-term reference baseline normal. Analyzing anomalies rather than absolute values eliminates elevation and local geographic offsets, allowing temperatures across different stations and latitudes to be accurately averaged and compared."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the pipeline handle missing data and uncertainty?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The Python ETL pipeline interpolates short temporal gaps using linear interpolation capped at a maximum of 12 consecutive months. Station years that do not meet minimum observation criteria or statistical confidence thresholds are excluded to prevent skewed multi-year averages. Year-over-year differences are calculated only between strictly consecutive observation years."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I use the interactive charts and filters?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use the Climate Explorer controls to select Geography Type (Global, Continent, or Country), specific location names, metric (Anomaly vs Absolute Temperature), and custom Start and End years. You can also view animated decadal shifts on the world map, compare two nations side-by-side, analyze seasonal patterns, and export filtered records to CSV files."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between observed measurements and calculated statistics?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Observed measurements reflect physical temperature records registered by weather stations. Calculated statistics—such as 5-year moving averages, Ordinary Least Squares linear regression slopes, R² coefficients, decadal standard deviations (volatility), and p-value approximations—are derived mathematical indicators that smooth year-to-year natural variance to reveal long-term structural trends."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are the known limitations of this analysis?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "First, the dataset covers land surface air temperatures only and excludes sea surface temperatures. Second, linear regression models are purely descriptive mathematical summaries and do not model complex atmospheric feedback loops or attribute causality. Third, 18th-century data has greater statistical uncertainty due to limited station distribution."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I contact the project maintainers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can reach out through our dedicated Contact page form, which securely delivers inquiries regarding methodology, datasets, or academic collaboration directly to the project author."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Global Vision collect personal data or analytics?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Global Vision does not require user accounts or sell data. If configured in production, Google Analytics 4 may collect anonymized traffic metrics with IP masking enabled. Contact form submissions collect only the details you voluntarily submit. Read our Privacy Policy for full details."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <!-- Theme Controller & Analytics -->
+    <script type="module" src="theme.js"></script>
+    <script type="module" src="analytics.js"></script>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar" aria-label="Main Navigation">
+        <a href="index.html" class="nav-brand">Global<i>.</i>Vision</a>
+        <div class="nav-links">
+            <a href="index.html">Dashboard</a>
+            <a href="faq.html" style="color: var(--text-primary); font-weight: 600;">FAQ</a>
+            <a href="contact.html">Contact</a>
+            <a href="privacy.html">Privacy</a>
+        </div>
+        <div class="nav-controls">
+            <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme (Editorial Night)" aria-pressed="false" title="Switch theme">
+                <span class="theme-toggle-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </span>
+                <span class="theme-toggle-label">Dark</span>
+            </button>
+            <div class="nav-status" aria-label="System status">
+                <div class="status-indicator"></div>
+                <span>DOCS • REV 2025.2</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HEADER / HERO -->
+    <header class="container" style="padding-top: 120px; padding-bottom: 2.5rem;">
+        <div class="hero-meta-badge" style="margin-bottom: 1rem;">
+            <span class="status-indicator"></span>
+            Methodological Documentation • Section 08 • Climatological Standards
+        </div>
+        <h1 style="font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 1rem; line-height: 1.1;">Frequently Asked <i>Questions</i></h1>
+        <p class="lead">
+            Authoritative answers regarding Berkeley Earth data provenance, baseline anomalies, regression models, and observational limitations across the Global Vision analytical engine.
+        </p>
+    </header>
+
+    <main class="container" style="padding-bottom: 5rem; max-width: 900px;">
+        <div class="faq-container" style="display: flex; flex-direction: column; gap: 1rem;">
+
+            <!-- FAQ 1 -->
+            <article class="faq-item" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; transition: border-color 0.2s;">
+                <h3>
+                    <button class="faq-question" id="faq-q-1" aria-expanded="false" aria-controls="faq-ans-1" style="width: 100%; text-align: left; background: none; border: none; padding: 1.5rem; color: var(--text-primary); font-size: 1.1rem; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <span>What is Global Vision and what is its purpose?</span>
+                        <span class="faq-toggle-icon" aria-hidden="true" style="color: var(--accent-primary); font-size: 1.25rem;">+</span>
+                    </button>
+                </h3>
+                <div id="faq-ans-1" class="faq-answer" role="region" aria-labelledby="faq-q-1" hidden style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; border-top: 1px solid var(--border-subtle);">
+                    <p style="margin-top: 1rem;">
+                        Global Vision is an interactive, responsive exploratory data analysis (EDA) platform and analytical pipeline. It allows researchers, students, and citizens to inspect historical land surface temperature trends, compute decadal warming shifts, and examine temperature anomalies across global, continental, and national geographies without requiring a live server backend.
+                    </p>
+                </div>
+            </article>
+
+            <!-- FAQ 2 -->
+            <article class="faq-item" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; transition: border-color 0.2s;">
+                <h3>
+                    <button class="faq-question" id="faq-q-2" aria-expanded="false" aria-controls="faq-ans-2" style="width: 100%; text-align: left; background: none; border: none; padding: 1.5rem; color: var(--text-primary); font-size: 1.1rem; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <span>Where does the climate dataset originate?</span>
+                        <span class="faq-toggle-icon" aria-hidden="true" style="color: var(--accent-primary); font-size: 1.25rem;">+</span>
+                    </button>
+                </h3>
+                <div id="faq-ans-2" class="faq-answer" role="region" aria-labelledby="faq-q-2" hidden style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; border-top: 1px solid var(--border-subtle);">
+                    <p style="margin-top: 1rem;">
+                        The underlying dataset is derived from the <strong>Berkeley Earth Surface Temperature Study</strong>, an internationally recognized climate research project. Berkeley Earth aggregates millions of terrestrial weather station temperature observations into homogenized monthly and annual records using spatial kriging and statistical quality control to correct for local heat islands and instrumental shifts.
+                    </p>
+                </div>
+            </article>
+
+            <!-- FAQ 3 -->
+            <article class="faq-item" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; transition: border-color 0.2s;">
+                <h3>
+                    <button class="faq-question" id="faq-q-3" aria-expanded="false" aria-controls="faq-ans-3" style="width: 100%; text-align: left; background: none; border: none; padding: 1.5rem; color: var(--text-primary); font-size: 1.1rem; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <span>What exact date range is covered by the data?</span>
+                        <span class="faq-toggle-icon" aria-hidden="true" style="color: var(--accent-primary); font-size: 1.25rem;">+</span>
+                    </button>
+                </h3>
+                <div id="faq-ans-3" class="faq-answer" role="region" aria-labelledby="faq-q-3" hidden style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; border-top: 1px solid var(--border-subtle);">
+                    <p style="margin-top: 1rem;">
+                        The full historical pipeline spans from <strong>1750 to 2015</strong>. Temporal coverage varies by geography:
+                    </p>
+                    <ul style="padding-left: 1.25rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                        <li><strong>Global time series:</strong> Continuous estimates from 1750 through 2015, with higher uncertainty in the 18th century due to fewer stations.</li>
+                        <li><strong>National time series:</strong> Most countries have consistent monitoring beginning in the mid-19th or early-20th century.</li>
+                        <li><strong>Standard comparison periods:</strong> The dashboard includes focused analyses between early (1900–1956) and recent (1957–2013) intervals where station density is high globally.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- FAQ 4 -->
+            <article class="faq-item" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; transition: border-color 0.2s;">
+                <h3>
+                    <button class="faq-question" id="faq-q-4" aria-expanded="false" aria-controls="faq-ans-4" style="width: 100%; text-align: left; background: none; border: none; padding: 1.5rem; color: var(--text-primary); font-size: 1.1rem; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <span>What is a temperature anomaly and how is the baseline interpreted?</span>
+                        <span class="faq-toggle-icon" aria-hidden="true" style="color: var(--accent-primary); font-size: 1.25rem;">+</span>
+                    </button>
+                </h3>
+                <div id="faq-ans-4" class="faq-answer" role="region" aria-labelledby="faq-q-4" hidden style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; border-top: 1px solid var(--border-subtle);">
+                    <p style="margin-top: 1rem;">
+                        A <strong>temperature anomaly</strong> is the difference in degrees Celsius (°C) between an observed temperature and a fixed historical baseline reference (climatological normal).
+                    </p>
+                    <p style="margin-top: 0.5rem;">
+                        For instance, an anomaly of <strong>+1.2°C</strong> indicates that the observed period was 1.2°C warmer than the long-term regional baseline. Evaluating anomalies rather than raw absolute degrees eliminates confounding topographic and elevation variations, allowing mountainous regions and coastal valleys to be combined meaningfully.
+                    </p>
+                </div>
+            </article>
+
+            <!-- FAQ 5 -->
+            <article class="faq-item" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; transition: border-color 0.2s;">
+                <h3>
+                    <button class="faq-question" id="faq-q-5" aria-expanded="false" aria-controls="faq-ans-5" style="width: 100%; text-align: left; background: none; border: none; padding: 1.5rem; color: var(--text-primary); font-size: 1.1rem; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <span>How does the data pipeline handle missing data and uncertainty?</span>
+                        <span class="faq-toggle-icon" aria-hidden="true" style="color: var(--accent-primary); font-size: 1.25rem;">+</span>
+                    </button>
+                </h3>
+                <div id="faq-ans-5" class="faq-answer" role="region" aria-labelledby="faq-q-5" hidden style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; border-top: 1px solid var(--border-subtle);">
+                    <p style="margin-top: 1rem;">
+                        The pipeline adheres to strict data hygiene rules:
+                    </p>
+                    <ul style="padding-left: 1.25rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                        <li><strong>Gap Limits:</strong> Linear interpolation is restricted to gaps of no more than 12 consecutive months. Longer missing spans are treated as unobserved.</li>
+                        <li><strong>Unique Grouping:</strong> Aggregations strictly group by unique (Country, Year) and (Country, Year, Season) records, preventing accidental duplication.</li>
+                        <li><strong>Regional Exclusions:</strong> Aggregate regional headers (such as "Africa" or "Asia" in raw source tables) are isolated from country datasets to prevent double counting.</li>
+                        <li><strong>Consecutive Year-over-Year:</strong> YoY rate-of-change metrics are only computed across strictly adjacent calendar years. Gaps in records are safely omitted.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- FAQ 6 -->
+            <article class="faq-item" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; transition: border-color 0.2s;">
+                <h3>
+                    <button class="faq-question" id="faq-q-6" aria-expanded="false" aria-controls="faq-ans-6" style="width: 100%; text-align: left; background: none; border: none; padding: 1.5rem; color: var(--text-primary); font-size: 1.1rem; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <span>How do I use the interactive charts and export data?</span>
+                        <span class="faq-toggle-icon" aria-hidden="true" style="color: var(--accent-primary); font-size: 1.25rem;">+</span>
+                    </button>
+                </h3>
+                <div id="faq-ans-6" class="faq-answer" role="region" aria-labelledby="faq-q-6" hidden style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; border-top: 1px solid var(--border-subtle);">
+                    <p style="margin-top: 1rem;">
+                        On the main dashboard, each section provides dedicated controls:
+                    </p>
+                    <ul style="padding-left: 1.25rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                        <li><strong>Climate Explorer:</strong> Choose Geography (Global, Continent, Country), select the target entity, toggle between Anomaly and Absolute Temperature, and choose custom start/end years. Click <em>Apply</em> to render.</li>
+                        <li><strong>CSV Download:</strong> Click the <em>Export CSV</em> button below the Explorer chart to download the currently active dataset filter for local research in Python, R, or Excel.</li>
+                        <li><strong>Time-Traveling Map:</strong> Move the year slider or press Play to observe spatial anomaly distribution across the globe.</li>
+                        <li><strong>Side-by-Side Comparison:</strong> Pick any two sovereign nations to contrast their respective warming rates and statistical profiles.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- FAQ 7 -->
+            <article class="faq-item" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; transition: border-color 0.2s;">
+                <h3>
+                    <button class="faq-question" id="faq-q-7" aria-expanded="false" aria-controls="faq-ans-7" style="width: 100%; text-align: left; background: none; border: none; padding: 1.5rem; color: var(--text-primary); font-size: 1.1rem; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <span>What is the difference between observed measurements and calculated statistics?</span>
+                        <span class="faq-toggle-icon" aria-hidden="true" style="color: var(--accent-primary); font-size: 1.25rem;">+</span>
+                    </button>
+                </h3>
+                <div id="faq-ans-7" class="faq-answer" role="region" aria-labelledby="faq-q-7" hidden style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; border-top: 1px solid var(--border-subtle);">
+                    <p style="margin-top: 1rem;">
+                        It is critical to distinguish empirical observations from mathematical models:
+                    </p>
+                    <ul style="padding-left: 1.25rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                        <li><strong>Observed measurements:</strong> The raw monthly and annual temperature records registered by terrestrial thermometers and station logs.</li>
+                        <li><strong>Calculated statistics:</strong> Computed transformations including 5-year rolling moving averages, Ordinary Least Squares (OLS) linear regressions, decadal warming rates (°C/decade), R² determination coefficients, and standard deviation measures of climate volatility.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- FAQ 8 -->
+            <article class="faq-item" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; transition: border-color 0.2s;">
+                <h3>
+                    <button class="faq-question" id="faq-q-8" aria-expanded="false" aria-controls="faq-ans-8" style="width: 100%; text-align: left; background: none; border: none; padding: 1.5rem; color: var(--text-primary); font-size: 1.1rem; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <span>What are the known limitations of this analysis?</span>
+                        <span class="faq-toggle-icon" aria-hidden="true" style="color: var(--accent-primary); font-size: 1.25rem;">+</span>
+                    </button>
+                </h3>
+                <div id="faq-ans-8" class="faq-answer" role="region" aria-labelledby="faq-q-8" hidden style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; border-top: 1px solid var(--border-subtle);">
+                    <p style="margin-top: 1rem;">
+                        Transparent science requires acknowledging data boundaries:
+                    </p>
+                    <ul style="padding-left: 1.25rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                        <li><strong>Land Surface Only:</strong> This dataset measures terrestrial land temperatures. It does not include sea surface temperatures (SST), which buffer significant thermal energy.</li>
+                        <li><strong>No Causal Attribution:</strong> Global Vision models descriptive linear trends over historical time. It does not calculate greenhouse gas forcing coefficients or attribute causality.</li>
+                        <li><strong>Historical Station Density:</strong> In the 18th and early 19th centuries, stations were heavily concentrated in Western Europe and North America; southern hemisphere and polar records have greater statistical uncertainty prior to 1880.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- FAQ 9 -->
+            <article class="faq-item" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; transition: border-color 0.2s;">
+                <h3>
+                    <button class="faq-question" id="faq-q-9" aria-expanded="false" aria-controls="faq-ans-9" style="width: 100%; text-align: left; background: none; border: none; padding: 1.5rem; color: var(--text-primary); font-size: 1.1rem; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <span>How can I contact the project maintainers?</span>
+                        <span class="faq-toggle-icon" aria-hidden="true" style="color: var(--accent-primary); font-size: 1.25rem;">+</span>
+                    </button>
+                </h3>
+                <div id="faq-ans-9" class="faq-answer" role="region" aria-labelledby="faq-q-9" hidden style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; border-top: 1px solid var(--border-subtle);">
+                    <p style="margin-top: 1rem;">
+                        If you have inquiries regarding dataset processing, bug reports, or research inquiries, visit our <a href="contact.html" style="color: var(--accent-primary); text-decoration: underline;">Contact Page</a>. Submissions are delivered directly to the project author's mailbox.
+                    </p>
+                </div>
+            </article>
+
+            <!-- FAQ 10 -->
+            <article class="faq-item" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; transition: border-color 0.2s;">
+                <h3>
+                    <button class="faq-question" id="faq-q-10" aria-expanded="false" aria-controls="faq-ans-10" style="width: 100%; text-align: left; background: none; border: none; padding: 1.5rem; color: var(--text-primary); font-size: 1.1rem; font-family: var(--font-body); font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <span>Does Global Vision collect personal data or analytics?</span>
+                        <span class="faq-toggle-icon" aria-hidden="true" style="color: var(--accent-primary); font-size: 1.25rem;">+</span>
+                    </button>
+                </h3>
+                <div id="faq-ans-10" class="faq-answer" role="region" aria-labelledby="faq-q-10" hidden style="padding: 0 1.5rem 1.5rem; color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; border-top: 1px solid var(--border-subtle);">
+                    <p style="margin-top: 1rem;">
+                        Global Vision is privacy-conscious:
+                    </p>
+                    <ul style="padding-left: 1.25rem; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                        <li>We do not operate user accounts, sell personal information, or run commercial ads.</li>
+                        <li>If Google Analytics 4 is enabled in production, IP addresses are anonymized and only aggregated traffic metrics are captured.</li>
+                        <li>Information submitted via the contact form is delivered through Formspree and stored solely for the purpose of communicating back with you.</li>
+                    </ul>
+                    <p style="margin-top: 0.5rem;">
+                        Please review our full <a href="privacy.html" style="color: var(--accent-primary); text-decoration: underline;">Privacy Policy</a> for complete details.
+                    </p>
+                </div>
+            </article>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p style="font-family: var(--font-heading); font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--text-primary);">
+                Global<span style="color: var(--accent-primary);">.</span>Vision
+            </p>
+            <p style="margin-bottom: 1rem;">Historical Land Surface Temperature Analysis (1750–2015) · Data Source: Berkeley Earth</p>
+            <div style="display: flex; justify-content: center; gap: 1.5rem; font-size: 0.875rem;">
+                <a href="index.html" style="color: var(--text-secondary); text-decoration: none;">Dashboard</a>
+                <a href="faq.html" style="color: var(--text-primary); text-decoration: underline;">FAQ</a>
+                <a href="contact.html" style="color: var(--text-secondary); text-decoration: none;">Contact</a>
+                <a href="privacy.html" style="color: var(--text-secondary); text-decoration: none;">Privacy Policy</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Accordion Script -->
+    <script type="module" src="faq.js"></script>
+</body>
+</html>

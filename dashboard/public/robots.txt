@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /thank-you.html
+Disallow: /Global-Vision/thank-you.html
+
+Sitemap: https://ruturaj998.github.io/Global-Vision/sitemap.xml

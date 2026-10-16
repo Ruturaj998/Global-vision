@@ -3,42 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Global Vision</title>
-    <!-- Prevent favicon 404 -->
-    <link rel="icon" href="data:,">
+    <title>Global Vision | Historical Land Temperature Trends &amp; Climate Dashboard (1750–2015)</title>
+    <meta name="description" content="Interactive exploratory data analysis of historical land surface temperatures (1750–2015) based on the Berkeley Earth study. Explore global warming anomalies, decadal shifts, and climate indicators.">
+    <link rel="canonical" href="https://ruturaj998.github.io/Global-Vision/">
+
+    <!-- Open Graph Metadata -->
+    <meta property="og:title" content="Global Vision | Historical Land Temperature Trends &amp; Climate Dashboard">
+    <meta property="og:description" content="Interactive exploratory data analysis of historical land surface temperatures (1750–2015). Explore anomalies, regional trends, and warming dynamics.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ruturaj998.github.io/Global-Vision/">
+    <meta property="og:image" content="https://ruturaj998.github.io/Global-Vision/og-preview.jpg">
+    <meta property="og:image:width" content="1376">
+    <meta property="og:image:height" content="768">
+    <meta property="og:image:alt" content="Global Vision interactive climate analytics platform dashboard preview">
+
+    <!-- Twitter/X Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Global Vision | Historical Land Temperature Trends &amp; Climate Dashboard">
+    <meta name="twitter:description" content="Interactive exploratory data analysis of historical land surface temperatures (1750–2015). Explore anomalies, regional trends, and warming dynamics.">
+    <meta name="twitter:image" content="https://ruturaj998.github.io/Global-Vision/og-preview.jpg">
+    <meta name="twitter:image:alt" content="Global Vision interactive climate analytics platform preview banner">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
     <!-- Plotly -->
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-    <!-- Fonts -->
+
+    <!-- Fonts (DM Serif Display, Inter, JetBrains Mono) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Anti-FOUC Theme Script -->
+    <script>
+        (function() {
+            try {
+                var savedTheme = localStorage.getItem('global_vision_theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+
     <!-- CSS -->
     <link rel="stylesheet" href="style.css">
+
+    <!-- Theme Controller & Analytics -->
+    <script type="module" src="theme.js"></script>
+    <script type="module" src="analytics.js"></script>
 </head>
 <body>
 
     <!-- NAVIGATION -->
-    <nav class="navbar">
-        <a href="#" class="nav-brand">Global<span>.</span>Vision</a>
+    <nav class="navbar" aria-label="Main Navigation">
+        <a href="index.html" class="nav-brand">Global<i>.</i>Vision</a>
         <div class="nav-links">
             <a href="#overview">Overview</a>
             <a href="#global">Global</a>
             <a href="#map">Map</a>
             <a href="#country">Country</a>
             <a href="#insights">Insights</a>
+            <a href="faq.html">FAQ</a>
+            <a href="contact.html">Contact</a>
+            <a href="privacy.html">Privacy</a>
         </div>
-        <div class="nav-status">
-            <div class="status-indicator" id="statusDot"></div>
-            <span id="dataStatus">LOADING...</span>
+        <div class="nav-controls">
+            <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme (Editorial Night)" aria-pressed="false" title="Switch theme">
+                <span class="theme-toggle-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </span>
+                <span class="theme-toggle-label">Dark</span>
+            </button>
+            <div class="nav-status" aria-label="System status">
+                <div class="status-indicator" id="statusDot"></div>
+                <span id="dataStatus">LOADING...</span>
+            </div>
         </div>
     </nav>
+
+    <!-- SUB-NAV TELEMETRY STRIP (Stitch) -->
+    <aside class="telemetry-bar" aria-label="Observational Telemetry Status">
+        <div class="container telemetry-bar-inner">
+            <div class="telemetry-left">
+                <span class="telemetry-tag">DOMAIN</span>
+                <span class="telemetry-val">Observational Records / Land Surface Temperature (1750–2015)</span>
+                <span class="telemetry-sep">•</span>
+                <span class="telemetry-tag">DATUM</span>
+                <span class="telemetry-badge">1951–1980 Baseline (0.00°C Normal)</span>
+            </div>
+            <div class="telemetry-right">
+                <span class="telemetry-badge-engine">Plotly Engine Active</span>
+                <a href="#climate-explorer" class="telemetry-link">Explore Data →</a>
+            </div>
+        </div>
+    </aside>
 
     <!-- HERO -->
     <header class="hero container">
         <div class="hero-content">
-            <span class="eyebrow">Global Vision</span>
-            <h1>The Earth is <br><i>Warming</i></h1>
-            <p class="lead">An interactive, data-driven narrative of our changing climate. Exploring temperature anomalies, regional shifts, and the accelerating reality of global warming from 1743 to present.</p>
+            <div class="hero-meta-badge">
+                <span class="status-indicator"></span>
+                Berkeley Earth Surface Temperature Study · 1750–2015
+            </div>
+            <h1>Empirical Global Surface <br><i>Temperature Anomaly</i> &amp; Velocity</h1>
+            <p class="lead">An interactive synthesis of historical land surface observations. Quantifying planetary thermal departure, decadal acceleration, and continental warming dynamics across 1.6M+ station records.</p>
+
+            <div class="system-meta-strip" aria-label="Dataset Meta Indicators">
+                <div class="meta-stat-item">
+                    <div class="meta-stat-label">Coverage Grid</div>
+                    <div class="meta-stat-value">1.6M+ Records</div>
+                </div>
+                <div class="meta-stat-item">
+                    <div class="meta-stat-label">Temporal Range</div>
+                    <div class="meta-stat-value">1750 – 2015</div>
+                </div>
+                <div class="meta-stat-item">
+                    <div class="meta-stat-label">Confidence Interval</div>
+                    <div class="meta-stat-value" style="color: var(--accent-primary);">95% (k=2)</div>
+                </div>
+                <div class="meta-stat-item">
+                    <div class="meta-stat-label">Reference Datum</div>
+                    <div class="meta-stat-value">1951–1980 Baseline</div>
+                </div>
+            </div>
         </div>
         <div class="scroll-indicator">Scroll to explore</div>
     </header>
@@ -47,30 +142,42 @@
         <!-- KPI OVERVIEW -->
         <section id="overview" class="container">
             <div class="section-header">
-                <span class="eyebrow">01 / The Big Picture</span>
+                <span class="eyebrow">01 / Planetary Telemetry</span>
                 <h2>Global Indicators</h2>
-                <p>The fundamental metrics defining the long-term shift in the Earth's climate system.</p>
+                <p>The fundamental empirical metrics defining the long-term shift in the Earth's climate system.</p>
             </div>
             <div class="kpi-grid">
                 <div class="kpi-card">
-                    <div class="kpi-label">Warming Rate</div>
+                    <div class="kpi-label">
+                        <span>Warming Rate</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-amber);">GLOBAL TREND</span>
+                    </div>
                     <div class="kpi-value text-orange" id="warmingRate">--<span class="kpi-unit">°C / decade</span></div>
-                    <div class="kpi-footer">Long-term global trend</div>
+                    <div class="kpi-footer">Long-term linear temperature rise</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">Statistical Confidence</div>
+                    <div class="kpi-label">
+                        <span>Statistical Confidence</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-primary);">REGRESSION</span>
+                    </div>
                     <div class="kpi-value text-cyan" id="rSquared">--</div>
-                    <div class="kpi-footer">Regression strength (R²)</div>
+                    <div class="kpi-footer">Model determination coefficient (R²)</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">Acceleration</div>
+                    <div class="kpi-label">
+                        <span>Acceleration Factor</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-heating);">RATE MULTIPLIER</span>
+                    </div>
                     <div class="kpi-value text-red" id="acceleration">--<span class="kpi-unit">×</span></div>
-                    <div class="kpi-footer">Recent vs early period rate</div>
+                    <div class="kpi-footer">Recent vs early period rate ratio</div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-label">Coverage</div>
+                    <div class="kpi-label">
+                        <span>Spatial Coverage</span>
+                        <span style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted);">GLOBAL REACH</span>
+                    </div>
                     <div class="kpi-value" id="countryCount">--</div>
-                    <div class="kpi-footer">Countries analyzed globally</div>
+                    <div class="kpi-footer">Sovereign nations analyzed</div>
                 </div>
             </div>
         </section>
@@ -110,11 +217,12 @@
                     <label for="ce-end-year">End Year</label>
                     <input type="number" id="ce-end-year" min="1750" max="2026" value="2013">
                 </div>
-                <div class="control-group" style="justify-content: flex-end;">
+                <div class="control-group" style="justify-content: flex-end; flex-direction: row; gap: 0.5rem; align-items: flex-end;">
                     <button id="ce-apply-btn" class="primary-btn">Apply</button>
+                    <button id="ce-export-btn" class="primary-btn" style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-strong);" title="Export filtered climate data as CSV">Export CSV</button>
                 </div>
             </div>
-            <div class="chart-container" id="climate-explorer-chart" style="height: 500px;"></div>
+            <div class="chart-container" id="climate-explorer-chart" role="region" aria-label="Interactive Climate Explorer Time Series Line Chart" tabindex="0" style="height: 500px;"></div>
             <div class="insights-panel">
                 <h3 class="eyebrow">Dynamic Insights</h3>
                 <ul id="ce-insights-list" style="margin-left: 1.5rem; color: var(--text-secondary);"></ul>
@@ -132,13 +240,13 @@
                 <button id="anomalyBtn" class="control-btn active">Anomaly</button>
                 <button id="movingBtn" class="control-btn">5-Year Moving Average</button>
             </div>
-            <div id="globalChart" class="chart" style="height: 450px;"></div>
+            <div id="globalChart" class="chart" role="region" aria-label="Global Historical Land Temperature Anomaly Trajectory Chart" tabindex="0" style="height: 450px;"></div>
             <div class="timeline" style="background: var(--bg-surface); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border-subtle);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                     <span id="selectedYear" class="serif" style="font-size: 2rem;">1900</span>
                     <button id="playBtn" class="primary-btn">▶ PLAY</button>
                 </div>
-                <input type="range" id="yearSlider" min="1743" max="2013" value="1900" style="width: 100%;">
+                <input type="range" id="yearSlider" min="1743" max="2013" value="1900" aria-label="Historical Timeline Year Slider" style="width: 100%;">
                 <div class="timeline-years" style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
                     <span>1743</span><span>1800</span><span>1900</span><span>1950</span><span>Present</span>
                 </div>
@@ -154,7 +262,7 @@
             </div>
             <div class="controls-row" style="align-items: center;">
                 <div class="control-group">
-                    <label>Map Metric</label>
+                    <label for="mapMetric">Map Metric</label>
                     <select id="mapMetric">
                         <option value="anomaly">Temperature Anomaly</option>
                         <option value="temperature">Absolute Temperature</option>
@@ -162,11 +270,11 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 1rem; margin-left: auto;">
                     <button id="mapPlayPause" class="primary-btn">▶ Play</button>
-                    <input type="range" id="mapYearSlider" min="1750" max="2013" value="2013" style="width: 200px;">
+                    <input type="range" id="mapYearSlider" min="1750" max="2013" value="2013" aria-label="Map Observation Year Slider" style="width: 200px;">
                     <span id="mapYearDisplay" class="serif" style="font-size: 1.25rem;">2013</span>
                 </div>
             </div>
-            <div id="worldMap" class="map" style="height: 600px;"></div>
+            <div id="worldMap" class="map" role="region" aria-label="Global Temperature Anomaly Choropleth World Map" tabindex="0" style="height: 600px;"></div>
         </section>
 
         <!-- COUNTRY EXPLORER -->
@@ -178,7 +286,7 @@
             </div>
             <div class="controls-row">
                 <div class="control-group" style="width: 300px;">
-                    <label>Select Country</label>
+                    <label for="countrySelect">Select Country</label>
                     <select id="countrySelect"><option value="">Select country</option></select>
                 </div>
             </div>
@@ -196,7 +304,7 @@
                     <div class="kpi-value text-orange" id="countryChange" style="font-size: 2rem;">--<span class="kpi-unit">°C</span></div>
                 </div>
             </div>
-            <div id="countryChart" class="chart" style="height: 400px;"></div>
+            <div id="countryChart" class="chart" role="region" aria-label="National Historical Temperature Record Chart" tabindex="0" style="height: 400px;"></div>
         </section>
 
         <!-- COMPARE -->
@@ -207,10 +315,10 @@
                 <p>Compare the climate trajectories of two nations side-by-side.</p>
             </div>
             <div class="controls-row">
-                <div class="control-group"><label>Country A</label><select id="cc-country-a"></select></div>
-                <div class="control-group"><label>Country B</label><select id="cc-country-b"></select></div>
+                <div class="control-group"><label for="cc-country-a">Country A</label><select id="cc-country-a"></select></div>
+                <div class="control-group"><label for="cc-country-b">Country B</label><select id="cc-country-b"></select></div>
                 <div class="control-group">
-                    <label>Metric</label>
+                    <label for="cc-metric">Metric</label>
                     <select id="cc-metric">
                         <option value="anomaly">Temperature Anomaly</option>
                         <option value="temperature">Absolute Temperature</option>
@@ -220,7 +328,7 @@
                     <button id="cc-compare-btn" class="primary-btn">Compare</button>
                 </div>
             </div>
-            <div class="chart-container" id="country-compare-chart" style="height: 450px;"></div>
+            <div class="chart-container" id="country-compare-chart" role="region" aria-label="Bilateral Country Temperature Comparison Chart" tabindex="0" style="height: 450px;"></div>
             <div id="cc-stats-container" style="display: flex; gap: 2rem; flex-wrap: wrap;"></div>
         </section>
 
@@ -296,14 +404,14 @@
             </div>
             <div class="controls-row">
                 <div class="control-group">
-                    <label>Filter by Continent</label>
+                    <label for="hm-region">Filter by Continent</label>
                     <select id="hm-region"><option value="all">All Continents</option></select>
                 </div>
                 <div class="control-group" style="justify-content: flex-end;">
                     <button id="hm-render-btn" class="primary-btn">Render</button>
                 </div>
             </div>
-            <div id="anomaly-heatmap-chart" class="chart-container" style="height: 600px;"></div>
+            <div id="anomaly-heatmap-chart" class="chart-container" role="region" aria-label="Continental and Regional Anomaly Heatmap Matrix" tabindex="0" style="height: 600px;"></div>
         </section>
 
         <!-- VOLATILITY -->
@@ -314,13 +422,13 @@
                 <p>Tracking the year-to-year erraticism of the climate system.</p>
             </div>
             <div class="controls-row">
-                <div class="control-group"><label>Geography</label><select id="cv-geo-type"><option value="global">Global</option><option value="continent">Continent</option><option value="country">Country</option></select></div>
-                <div class="control-group" id="cv-geo-value-group" style="display: none;"><label>Location</label><select id="cv-geo-value"></select></div>
-                <div class="control-group"><label>Start Year</label><input type="number" id="cv-start-year" value="1750"></div>
-                <div class="control-group"><label>End Year</label><input type="number" id="cv-end-year" value="2013"></div>
+                <div class="control-group"><label for="cv-geo-type">Geography</label><select id="cv-geo-type"><option value="global">Global</option><option value="continent">Continent</option><option value="country">Country</option></select></div>
+                <div class="control-group" id="cv-geo-value-group" style="display: none;"><label for="cv-geo-value">Location</label><select id="cv-geo-value"></select></div>
+                <div class="control-group"><label for="cv-start-year">Start Year</label><input type="number" id="cv-start-year" value="1750"></div>
+                <div class="control-group"><label for="cv-end-year">End Year</label><input type="number" id="cv-end-year" value="2013"></div>
                 <div class="control-group" style="justify-content: flex-end;"><button id="cv-calc-btn" class="primary-btn">Calculate</button></div>
             </div>
-            <div id="climate-volatility-chart" class="chart-container" style="height: 450px;"></div>
+            <div id="climate-volatility-chart" class="chart-container" role="region" aria-label="Decadal Climate Volatility and Inter-annual Standard Deviation Chart" tabindex="0" style="height: 450px;"></div>
             <div id="cv-stats-container"></div>
         </section>
 
@@ -332,10 +440,10 @@
                 <p>Isolate the most severe temperature deviations from the historical norm.</p>
             </div>
             <div class="controls-row">
-                <div class="control-group"><label>Geography</label><select id="ea-geo-type"><option value="global">Global</option><option value="continent">Continent</option><option value="country">Country</option></select></div>
-                <div class="control-group" id="ea-geo-value-group" style="display: none;"><label>Location</label><select id="ea-geo-value"></select></div>
-                <div class="control-group"><label>Threshold (°C)</label><input type="number" id="ea-threshold" value="1.5" step="0.1"></div>
-                <div class="control-group"><label>Direction</label><select id="ea-direction"><option value="hot">Hot</option><option value="cold">Cold</option><option value="both">Both</option></select></div>
+                <div class="control-group"><label for="ea-geo-type">Geography</label><select id="ea-geo-type"><option value="global">Global</option><option value="continent">Continent</option><option value="country">Country</option></select></div>
+                <div class="control-group" id="ea-geo-value-group" style="display: none;"><label for="ea-geo-value">Location</label><select id="ea-geo-value"></select></div>
+                <div class="control-group"><label for="ea-threshold">Threshold (°C)</label><input type="number" id="ea-threshold" value="1.5" step="0.1"></div>
+                <div class="control-group"><label for="ea-direction">Direction</label><select id="ea-direction"><option value="hot">Hot</option><option value="cold">Cold</option><option value="both">Both</option></select></div>
                 <div class="control-group" style="justify-content: flex-end;"><button id="ea-detect-btn" class="primary-btn">Detect</button></div>
             </div>
             <div style="overflow-x: auto; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; max-height: 400px;">
@@ -354,9 +462,9 @@
                 <p>A synthesized, all-in-one dossier for a specific nation.</p>
             </div>
             <div class="controls-row">
-                <div class="control-group" style="width: 300px;"><label>Select Country</label><select id="cp-country"></select></div>
+                <div class="control-group" style="width: 300px;"><label for="cp-country">Select Country</label><select id="cp-country"></select></div>
             </div>
-            <div id="cp-timeseries-chart" class="chart-container" style="height: 400px;"></div>
+            <div id="cp-timeseries-chart" class="chart-container" role="region" aria-label="Country Dossier Historical Timeseries Chart" tabindex="0" style="height: 400px;"></div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
                 <div class="insights-panel">
                     <h3 class="eyebrow">Decade Summary</h3>
@@ -386,16 +494,16 @@
                 <p>Visualizing how the bell curve of Earth's temperature is flattening and shifting right.</p>
             </div>
             <div class="controls-row">
-                <div class="control-group"><label>Geography</label><select id="sd-geo-type"><option value="global">Global</option><option value="continent">Continent</option><option value="country">Country</option></select></div>
-                <div class="control-group" id="sd-geo-value-group" style="display: none;"><label>Location</label><select id="sd-geo-value"></select></div>
-                <div class="control-group"><label>P1 Start</label><input type="number" id="sd-period1-start" value="1950"></div>
-                <div class="control-group"><label>P1 End</label><input type="number" id="sd-period1-end" value="1980"></div>
-                <div class="control-group"><label>P2 Start</label><input type="number" id="sd-period2-start" value="1981"></div>
-                <div class="control-group"><label>P2 End</label><input type="number" id="sd-period2-end" value="2013"></div>
-                <div class="control-group"><label>Plot Type</label><select id="sd-plot-type"><option value="histogram">Histogram</option><option value="box">Box Plot</option></select></div>
+                <div class="control-group"><label for="sd-geo-type">Geography</label><select id="sd-geo-type"><option value="global">Global</option><option value="continent">Continent</option><option value="country">Country</option></select></div>
+                <div class="control-group" id="sd-geo-value-group" style="display: none;"><label for="sd-geo-value">Location</label><select id="sd-geo-value"></select></div>
+                <div class="control-group"><label for="sd-period1-start">P1 Start</label><input type="number" id="sd-period1-start" value="1950"></div>
+                <div class="control-group"><label for="sd-period1-end">P1 End</label><input type="number" id="sd-period1-end" value="1980"></div>
+                <div class="control-group"><label for="sd-period2-start">P2 Start</label><input type="number" id="sd-period2-start" value="1981"></div>
+                <div class="control-group"><label for="sd-period2-end">P2 End</label><input type="number" id="sd-period2-end" value="2013"></div>
+                <div class="control-group"><label for="sd-plot-type">Plot Type</label><select id="sd-plot-type"><option value="histogram">Histogram</option><option value="box">Box Plot</option></select></div>
                 <div class="control-group" style="justify-content: flex-end;"><button id="sd-render-btn" class="primary-btn">Render</button></div>
             </div>
-            <div id="sd-distribution-chart" class="chart-container" style="height: 500px;"></div>
+            <div id="sd-distribution-chart" class="chart-container" role="region" aria-label="Statistical Temperature Distribution Shift Histogram and Box Plot" tabindex="0" style="height: 500px;"></div>
             <div class="insights-panel">
                 <h3 class="eyebrow">Regression Stats</h3>
                 <div style="overflow-x: auto;">
@@ -408,13 +516,13 @@
         <section id="data-quality" class="container">
             <div class="section-header">
                 <span class="eyebrow">14 / Methodology</span>
-                <h2>Data Quality & Provenance</h2>
+                <h2>Data Quality &amp; Provenance</h2>
                 <p>Transparency into the completeness and structural integrity of the underlying historical records.</p>
             </div>
             <div class="controls-row">
                 <button id="dq-render-btn" class="primary-btn">Run Quality Audit</button>
             </div>
-            <div id="dq-coverage-chart" class="chart-container" style="height: 350px;"></div>
+            <div id="dq-coverage-chart" class="chart-container" role="region" aria-label="Historical Station Reporting Coverage and Data Completeness Chart" tabindex="0" style="height: 350px;"></div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
                 <div class="insights-panel">
                     <h3 class="eyebrow">First Recording Year</h3>
@@ -438,7 +546,7 @@
                 <h2>Continental Warming</h2>
                 <p>Comparative analysis of long-term warming rates across major global landmasses.</p>
             </div>
-            <div id="continentChart" class="chart-container" style="height: 500px;"></div>
+            <div id="continentChart" class="chart-container" role="region" aria-label="Continental Warming Rate Comparison Chart" tabindex="0" style="height: 500px;"></div>
         </section>
 
         <!-- SEASONAL -->
@@ -459,7 +567,7 @@
                     <button id="se-render-btn" class="primary-btn">Render</button>
                 </div>
             </div>
-            <div id="se-seasonal-chart" class="chart-container" style="height: 450px;"></div>
+            <div id="se-seasonal-chart" class="chart-container" role="region" aria-label="Seasonal Warming Trends Breakdown Chart" tabindex="0" style="height: 450px;"></div>
             <div id="se-stats-container"></div>
         </section>
 
@@ -485,8 +593,8 @@
                     <span style="font-size: 0.75rem; color: var(--text-muted);">R² = 0.7466</span>
                 </div>
             </div>
-            <div class="insights-panel" style="margin-top: 2rem; text-align: center; border-color: var(--accent-red);">
-                <span class="eyebrow" style="color: var(--accent-red);">Acceleration Factor</span>
+            <div class="insights-panel" style="margin-top: 2rem; text-align: center; border-color: var(--accent-secondary);">
+                <span class="eyebrow" style="color: var(--accent-secondary);">Acceleration Factor</span>
                 <div class="kpi-value text-red" style="font-size: 4rem;">2.26×</div>
                 <p style="color: var(--text-secondary); margin-top: 1rem; max-width: 600px; margin-inline: auto;">The estimated warming rate in the recent period is approximately 2.26 times the early-period rate, indicating a non-linear acceleration in the climate system.</p>
             </div>
@@ -507,12 +615,20 @@
 
     <footer>
         <div class="container">
-            <p style="font-family: var(--font-serif); font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--text-primary);">Global<span style="color: var(--accent-cyan);">.</span>Vision</p>
-            <p>Exploratory Data Analysis · Data Science</p>
+            <p style="font-family: var(--font-heading); font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--text-primary);">
+                Global<span style="color: var(--accent-primary);">.</span>Vision
+            </p>
+            <p style="margin-bottom: 1rem;">Historical Land Surface Temperature Analysis (1750–2015) · Data Source: Berkeley Earth</p>
+            <div style="display: flex; justify-content: center; gap: 1.5rem; font-size: 0.875rem;">
+                <a href="index.html" style="color: var(--text-primary); text-decoration: underline;">Dashboard</a>
+                <a href="faq.html" style="color: var(--text-secondary); text-decoration: none;">FAQ</a>
+                <a href="contact.html" style="color: var(--text-secondary); text-decoration: none;">Contact</a>
+                <a href="privacy.html" style="color: var(--text-secondary); text-decoration: none;">Privacy Policy</a>
+            </div>
         </div>
     </footer>
 
     <!-- JavaScript -->
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
 </body>
 </html>

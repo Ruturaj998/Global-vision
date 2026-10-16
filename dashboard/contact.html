@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | Global Vision — Climate Data & Research Inquiries</title>
+    <meta name="description"
+        content="Get in touch with the Global Vision team regarding historical climate data, methodology, research inquiries, or reporting observations.">
+    <link rel="canonical" href="https://ruturaj998.github.io/Global-Vision/contact.html">
+
+    <!-- Open Graph Metadata -->
+    <meta property="og:title" content="Contact | Global Vision — Climate Data & Research Inquiries">
+    <meta property="og:description"
+        content="Reach out to the Global Vision project maintainers regarding historical land surface temperatures, methodology, or scientific feedback.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ruturaj998.github.io/Global-Vision/contact.html">
+    <meta property="og:image" content="https://ruturaj998.github.io/Global-Vision/og-preview.jpg">
+    <meta property="og:image:width" content="1376">
+    <meta property="og:image:height" content="768">
+    <meta property="og:image:alt" content="Global Vision interactive climate analytics platform dashboard preview">
+
+    <!-- Twitter/X Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Contact | Global Vision — Climate Data & Research Inquiries">
+    <meta name="twitter:description"
+        content="Reach out to the Global Vision project maintainers regarding historical land surface temperatures, methodology, or scientific feedback.">
+    <meta name="twitter:image" content="https://ruturaj998.github.io/Global-Vision/og-preview.jpg">
+    <meta name="twitter:image:alt" content="Global Vision interactive climate analytics platform preview banner">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <!-- Fonts (DM Serif Display, Inter, JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Anti-FOUC Theme Script -->
+    <script>
+        (function() {
+            try {
+                var savedTheme = localStorage.getItem('global_vision_theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Theme Controller & Analytics -->
+    <script type="module" src="theme.js"></script>
+    <script type="module" src="analytics.js"></script>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar" aria-label="Main Navigation">
+        <a href="index.html" class="nav-brand">Global<i>.</i>Vision</a>
+        <div class="nav-links">
+            <a href="index.html">Dashboard</a>
+            <a href="faq.html">FAQ</a>
+            <a href="contact.html" style="color: var(--text-primary); font-weight: 600;">Contact</a>
+            <a href="privacy.html">Privacy</a>
+        </div>
+        <div class="nav-controls">
+            <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme (Editorial Night)" aria-pressed="false" title="Switch theme">
+                <span class="theme-toggle-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </span>
+                <span class="theme-toggle-label">Dark</span>
+            </button>
+            <div class="nav-status" aria-label="System status">
+                <div class="status-indicator"></div>
+                <span>TRANSMISSION DESK</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HEADER / HERO -->
+    <header class="container" style="padding-top: 120px; padding-bottom: 2.5rem;">
+        <div class="hero-meta-badge" style="margin-bottom: 1rem;">
+            <span class="status-indicator"></span>
+            Communications &amp; Scientific Collaboration • Institutional Response SLA &lt; 48h
+        </div>
+        <h1 style="font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 1rem; line-height: 1.1;">Contact the <i>Research Initiative</i></h1>
+        <p class="lead">
+            Direct inquiries for peer-reviewed dataset licensing, anomaly notification API access, academic citations, or technical bug reports to our climatological engineering unit.
+        </p>
+    </header>
+
+    <main class="container" style="padding-bottom: 5rem;">
+        <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3rem; align-items: start;">
+
+            <!-- CONTACT FORM CONTAINER -->
+            <section
+                style="background: var(--bg-surface); border: 1px solid var(--border-subtle); padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                <span class="eyebrow" style="color: var(--accent-primary);">Direct Message Form</span>
+                <h2 style="font-size: 1.75rem; margin-bottom: 1.5rem;">Transmit an Inquiry</h2>
+
+                <!-- Accessible Status & Error Banner -->
+                <div id="formAlert" class="form-alert" role="alert" aria-live="assertive"
+                    style="display: none; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem; font-size: 0.9rem; border: 1px solid var(--accent-secondary); background: rgba(239, 68, 68, 0.1); color: #fca5a5;">
+                </div>
+
+                <form id="contactForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
+
+                    <!-- Spam Honeypot Field (invisible to sighted users and screen readers, trap for automated bots) -->
+                    <div style="display:none !important;" aria-hidden="true">
+                        <label for="gotchaField">Leave this field blank</label>
+                        <input type="text" id="gotchaField" name="_gotcha" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <div style="margin-bottom: 1.5rem;">
+                        <label for="senderName"
+                            style="display: block; font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 500;">
+                            Your Full Name <span style="color: var(--accent-amber);" aria-hidden="true">*</span>
+                        </label>
+                        <input type="text" id="senderName" name="name" required placeholder="Ruturaj Padhy "
+                            autocomplete="name"
+                            style="width: 100%; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--text-primary); padding: 0.75rem 1rem; border-radius: 6px; font-size: 1rem; font-family: var(--font-body);">
+                    </div>
+
+                    <div style="margin-bottom: 1.5rem;">
+                        <label for="senderEmail"
+                            style="display: block; font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 500;">
+                            Email Address <span style="color: var(--accent-amber);" aria-hidden="true">*</span>
+                        </label>
+                        <input type="email" id="senderEmail" name="email" required placeholder="name@institution.org"
+                            autocomplete="email"
+                            style="width: 100%; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--text-primary); padding: 0.75rem 1rem; border-radius: 6px; font-size: 1rem; font-family: var(--font-body);">
+                    </div>
+
+                    <div style="margin-bottom: 1.5rem;">
+                        <label for="messageSubject"
+                            style="display: block; font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 500;">
+                            Subject / Inquiry Type
+                        </label>
+                        <select id="messageSubject" name="subject"
+                            style="width: 100%; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--text-primary); padding: 0.75rem 1rem; border-radius: 6px; font-size: 1rem; font-family: var(--font-body);">
+                            <option value="Dataset and Methodology">Dataset &amp; Methodology Questions</option>
+                            <option value="Anomaly Detection">Statistical &amp; Anomaly Analysis</option>
+                            <option value="Bug Report or Feature Request">Bug Report / Visualization Request</option>
+                            <option value="Academic Collaboration">Research &amp; Academic Collaboration</option>
+                            <option value="General Inquiry">General Feedback</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-bottom: 2rem;">
+                        <label for="messageBody"
+                            style="display: block; font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 500;">
+                            Detailed Message <span style="color: var(--accent-amber);" aria-hidden="true">*</span>
+                        </label>
+                        <textarea id="messageBody" name="message" rows="5" required
+                            placeholder="Please provide specific details or citations regarding your inquiry..."
+                            style="width: 100%; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--text-primary); padding: 0.75rem 1rem; border-radius: 6px; font-size: 1rem; font-family: var(--font-body); line-height: 1.5; resize: vertical;"></textarea>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="primary-btn"
+                        style="width: 100%; padding: 1rem; font-size: 1rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem;">
+                        <span>✉</span> Transmit Message
+                    </button>
+
+                    <p style="margin-top: 1rem; font-size: 0.75rem; color: var(--text-muted); text-align: center;">
+                        Submissions are securely routed via Formspree directly to the maintainer's mailbox. Consult our
+                        <a href="privacy.html" style="color: var(--accent-primary); text-decoration: underline;">Privacy
+                            Policy</a> for data handling practices.
+                    </p>
+                </form>
+            </section>
+
+            <!-- INFORMATIONAL SIDEBAR -->
+            <aside style="display: flex; flex-direction: column; gap: 2rem;">
+
+                <div
+                    style="background: var(--bg-surface); border: 1px solid var(--border-subtle); padding: 2rem; border-radius: 12px;">
+                    <span class="eyebrow" style="color: var(--accent-amber);">Delivery Protocol</span>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-primary);">Email
+                        Notification Routing</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">
+                        Because Global Vision is hosted as a static site on GitHub Pages, form processing uses a
+                        dedicated hosted gateway (Formspree). Messages are forwarded directly to the project author with
+                        no public API secrets exposed in client-side code.
+                    </p>
+                    <div
+                        style="font-size: 0.8rem; color: var(--text-muted); background: var(--bg-base); padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid var(--border-subtle);">
+                        ✓ SSL/TLS encrypted in transit<br>
+                        ✓ Rate-limiting and honeypot bot shielding<br>
+                        ✓ Zero storage of personal data in client cache
+                    </div>
+                </div>
+
+                <div
+                    style="background: var(--bg-surface); border: 1px solid var(--border-subtle); padding: 2rem; border-radius: 12px;">
+                    <span class="eyebrow">Scientific Reference</span>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-primary);">Dataset
+                        Attribution</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">
+                        Global Vision analyzes terrestrial surface temperatures derived from the <strong>Berkeley Earth
+                            Surface Temperature Study</strong> (1750–2015). For raw observations and mathematical
+                        papers, refer to the Berkeley Earth consortium publications.
+                    </p>
+                    <a href="faq.html"
+                        style="color: var(--accent-primary); text-decoration: none; font-weight: 500; font-size: 0.875rem;">Explore
+                        Methodology in the FAQ →</a>
+                </div>
+
+                <div
+                    style="background: var(--bg-surface); border: 1px solid var(--border-subtle); padding: 2rem; border-radius: 12px;">
+                    <span class="eyebrow">Direct Links</span>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-primary);">Key Resources
+                    </h3>
+                    <ul
+                        style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem;">
+                        <li><a href="index.html" style="color: var(--text-primary); text-decoration: none;">📊
+                                Interactive Dashboard</a></li>
+                        <li><a href="faq.html" style="color: var(--text-primary); text-decoration: none;">❓ Frequently
+                                Asked Questions</a></li>
+                        <li><a href="privacy.html" style="color: var(--text-primary); text-decoration: none;">🔒 Privacy
+                                Policy</a></li>
+                    </ul>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p
+                style="font-family: var(--font-heading); font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--text-primary);">
+                Global<span style="color: var(--accent-primary);">.</span>Vision
+            </p>
+            <p style="margin-bottom: 1rem;">Historical Land Surface Temperature Analysis (1750–2015) · Data Source:
+                Berkeley Earth</p>
+            <div style="display: flex; justify-content: center; gap: 1.5rem; font-size: 0.875rem;">
+                <a href="index.html" style="color: var(--text-secondary); text-decoration: none;">Dashboard</a>
+                <a href="faq.html" style="color: var(--text-secondary); text-decoration: none;">FAQ</a>
+                <a href="contact.html" style="color: var(--text-primary); text-decoration: underline;">Contact</a>
+                <a href="privacy.html" style="color: var(--text-secondary); text-decoration: none;">Privacy Policy</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Form Script -->
+    <script type="module" src="contact.js"></script>
+</body>
+
+</html>

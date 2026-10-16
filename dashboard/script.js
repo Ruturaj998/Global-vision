@@ -1,6 +1,5 @@
 // ============================================================
 // GLOBAL VISION DASHBOARD
-// STEP 58
 // ============================================================
 
 
@@ -18,6 +17,77 @@ let summaryData = {};
 let animationTimer = null;
 let showingMovingAverage = false;
 
+// ============================================================
+// PLOTLY EDITORIAL THEME ENGINE
+// ============================================================
+
+function getPlotlyTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+        return {
+            isDark: true,
+            fontColor: '#E9E3D9',
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            titleFontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            axisColor: '#B8B1A6',
+            gridColor: '#383D40',
+            zeroLineColor: '#4A5055',
+            accentPrimary: '#8AA8AE',      // Pale sea glass teal
+            accentPrimaryHover: '#A5C3C9',
+            accentPrimaryLight: 'rgba(138, 168, 174, 0.15)',
+            accentSecondary: '#D47A6A',    // Soft clay terracotta
+            accentSecondaryLight: 'rgba(212, 122, 106, 0.15)',
+            accentAmber: '#E2B88F',        // Ochre
+            accentCooling: '#527E94',      // Slate blue
+            accentGreen: '#6E9C85',        // Sage
+            hoverBg: '#202529',
+            hoverBorder: '#4A5055',
+            mapOcean: '#171A1D',
+            mapLand: '#202529',
+            mapCoast: '#4A5055',
+            mapCountry: '#383D40',
+            divergingColorscale: [
+                [0.0, '#527E94'],
+                [0.25, '#8AA8AE'],
+                [0.5, '#282E33'],
+                [0.75, '#D47A6A'],
+                [1.0, '#E06D58']
+            ]
+        };
+    } else {
+        return {
+            isDark: false,
+            fontColor: '#2A2F35',
+            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            titleFontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            axisColor: '#596169',
+            gridColor: '#E1DCD3',
+            zeroLineColor: '#CEC6B9',
+            accentPrimary: '#426A75',      // Slate teal / ink teal
+            accentPrimaryHover: '#32525B',
+            accentPrimaryLight: 'rgba(66, 106, 117, 0.12)',
+            accentSecondary: '#A84632',    // Terracotta / warm clay
+            accentSecondaryLight: 'rgba(168, 70, 50, 0.12)',
+            accentAmber: '#C79F78',        // Ochre
+            accentCooling: '#3A5A6B',      // Slate blue
+            accentGreen: '#557A68',        // Sage green
+            hoverBg: '#FDFCFB',
+            hoverBorder: '#CEC6B9',
+            mapOcean: '#F4F1EA',
+            mapLand: '#EDE8DE',
+            mapCoast: '#CEC6B9',
+            mapCountry: '#E1DCD3',
+            // Continuous diverging scale: #3A5A6B -> #7594A3 -> #EAE6E1 -> #D47A6A -> #A84632
+            divergingColorscale: [
+                [0.0, '#3A5A6B'],
+                [0.25, '#7594A3'],
+                [0.5, '#EAE6E1'],
+                [0.75, '#D47A6A'],
+                [1.0, '#A84632']
+            ]
+        };
+    }
+}
 
 // ============================================================
 // LOAD ALL DATA
@@ -145,9 +215,6 @@ function initializeDashboard() {
     populateCountries();
     createCountryChart();
     createContinentChart();
-    
-    // Obsolete SeasonChart removed to avoid errors on non-existent DOM elements
-
     generateInsights();
     setupTimeline();
     setupNavigation();
@@ -228,64 +295,46 @@ function createGlobalChart() {
         globalData.map(d => d.moving_average);
 
 
+    const theme = getPlotlyTheme();
+
     const trace = {
-
         x: years,
-
         y: anomaly,
-
         type: "scatter",
-
         mode: "lines",
-
         name: "Temperature Anomaly",
-
         line: {
-            width: 2
-        }
-
+            color: theme.accentSecondary,
+            width: 1.8
+        },
+        visible: !showingMovingAverage
     };
-
 
     const movingTrace = {
-
         x: years,
-
         y: movingAverage,
-
         type: "scatter",
-
         mode: "lines",
-
         name: "5-Year Moving Average",
-
         line: {
-            width: 3
+            color: theme.accentPrimary,
+            width: 2.4
         },
-
-        visible: false
-
+        visible: showingMovingAverage
     };
-
 
     const layout = chartLayout(
         "Temperature Anomaly (°C)"
     );
 
-
-    Plotly.newPlot(
-
+    Plotly.react(
         "globalChart",
-
         [trace, movingTrace],
-
         layout,
-
         {
             responsive: true,
             displaylogo: false
         }
-
     );
 
 
@@ -357,6 +406,7 @@ function createWorldMap() {
             return;
         }
 
+        const theme = getPlotlyTheme();
         const trace = {
             type: "choropleth",
             locationmode: "country names",
@@ -364,10 +414,20 @@ function createWorldMap() {
             z: values,
             text: hoverText,
             hovertemplate: "%{text}<extra></extra>",
-            colorscale: metric === 'anomaly' ? "RdBu" : "Turbo",
-            reversescale: metric === 'anomaly' ? true : false,
-            colorbar: { title: "°C" },
-            marker: { line: { width: 0.4 } }
+            colorscale: metric === 'anomaly' ? theme.divergingColorscale : "Turbo",
+            reversescale: false,
+            colorbar: {
+                title: "°C",
+                tickfont: {
+                    family: theme.fontFamily,
+                    color: theme.fontColor
+                },
+                titlefont: {
+                    family: theme.fontFamily,
+                    color: theme.fontColor
+                }
+            },
+            marker: { line: { color: theme.mapCountry, width: 0.5 } }
         };
 
         if (metric === 'anomaly') {
@@ -375,24 +435,28 @@ function createWorldMap() {
         }
 
         const layout = {
-            paper_bgcolor: "#0a1928",
-            plot_bgcolor: "#0a1928",
-            font: { color: "#dceaf2" },
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            font: { family: theme.fontFamily, color: theme.fontColor },
+            hoverlabel: { bgcolor: theme.hoverBg, bordercolor: theme.hoverBorder, font: { color: theme.fontColor } },
             geo: {
                 projection: { type: "natural earth" },
-                bgcolor: "#0a1928",
+                bgcolor: "rgba(0,0,0,0)",
                 showframe: false,
                 showcoastlines: true,
-                coastlinecolor: "#315367",
-                landcolor: "#10283a",
-                oceancolor: "#071522",
-                showocean: true
+                coastlinecolor: theme.mapCoast,
+                landcolor: theme.mapLand,
+                oceancolor: theme.mapOcean,
+                showocean: true,
+                countrycolor: theme.mapCountry
             },
             margin: { l: 0, r: 0, t: 0, b: 0 }
         };
 
         Plotly.react("worldMap", [trace], layout, { responsive: true, displaylogo: false });
     }
+
+    window.__renderWorldMap = renderMap;
 
     mapMetric.addEventListener('change', renderMap);
     yearSlider.addEventListener('input', renderMap);
@@ -555,6 +619,7 @@ function updateCountryChart(country) {
         change.toFixed(2);
 
 
+    const theme = getPlotlyTheme();
     Plotly.react(
 
         "countryChart",
@@ -572,7 +637,8 @@ function updateCountryChart(country) {
             name: country,
 
             line: {
-                width: 2.5
+                color: theme.accentPrimary,
+                width: 2.2
             }
 
         }],
@@ -635,7 +701,8 @@ function createContinentChart() {
         );
 
 
-    Plotly.newPlot(
+    const theme = getPlotlyTheme();
+    Plotly.react(
 
         "continentChart",
 
@@ -648,6 +715,14 @@ function createContinentChart() {
             type: "bar",
 
             orientation: "h",
+
+            marker: {
+                color: theme.accentPrimary,
+                line: {
+                    color: theme.accentPrimaryHover,
+                    width: 1
+                }
+            },
 
             text:
                 rates.map(
@@ -762,7 +837,7 @@ function updateMapYear(year) {
                 text: [text]
             }
         );
-    } catch(e) {
+    } catch (e) {
         console.warn("Could not restyle worldMap (may not exist).", e);
     }
 
@@ -1001,72 +1076,72 @@ function generateInsights() {
 // CHART STYLE
 // ============================================================
 
-function chartLayout(yTitle) {
+function chartLayout(yTitle, customTitle) {
+    const theme = getPlotlyTheme();
 
-    return {
-
-        paper_bgcolor: "#0a1928",
-
-        plot_bgcolor: "#0a1928",
-
+    const layout = {
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
         font: {
-
-            family: "Inter",
-
-            color: "#cfe0e8"
-
+            family: theme.fontFamily,
+            color: theme.fontColor
         },
-
-        margin: {
-
-            l: 55,
-
-            r: 25,
-
-            t: 25,
-
-            b: 45
-
-        },
-
-        xaxis: {
-
-            gridcolor: "#173044",
-
-            zerolinecolor: "#284355",
-
-            tickfont: {
-                size: 9
-            }
-
-        },
-
-        yaxis: {
-
-            title: yTitle,
-
-            gridcolor: "#173044",
-
-            zerolinecolor: "#284355",
-
-            tickfont: {
-                size: 9
-            }
-
-        },
-
-        legend: {
-
-            bgcolor: "rgba(0,0,0,0)",
-
+        hoverlabel: {
+            bgcolor: theme.hoverBg,
+            bordercolor: theme.hoverBorder,
             font: {
-                size: 9
+                family: theme.fontFamily,
+                color: theme.fontColor
             }
-
+        },
+        margin: {
+            l: 55,
+            r: 25,
+            t: customTitle ? 45 : 25,
+            b: 45
+        },
+        xaxis: {
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: {
+                family: theme.fontFamily,
+                size: 9,
+                color: theme.axisColor
+            }
+        },
+        yaxis: {
+            title: yTitle,
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            zerolinewidth: 1.2,
+            tickfont: {
+                family: theme.fontFamily,
+                size: 9,
+                color: theme.axisColor
+            }
+        },
+        legend: {
+            bgcolor: "rgba(0,0,0,0)",
+            font: {
+                family: theme.fontFamily,
+                size: 10,
+                color: theme.fontColor
+            }
         }
-
     };
 
+    if (customTitle) {
+        layout.title = {
+            text: customTitle,
+            font: {
+                family: theme.titleFontFamily,
+                size: 16,
+                color: theme.fontColor
+            }
+        };
+    }
+
+    return layout;
 }
 
 
@@ -1202,6 +1277,14 @@ function initializeClimateExplorer() {
         updateClimateExplorerChart();
     });
 
+    // Export button click
+    const exportBtn = document.getElementById('ce-export-btn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+            exportClimateExplorerData();
+        });
+    }
+
     // Initial render
     updateClimateExplorerChart();
 }
@@ -1239,6 +1322,7 @@ function updateClimateExplorerChart() {
     }
 
     const xData = dataToPlot.map(d => d.year);
+    const theme = getPlotlyTheme();
     let yData = [];
     let yTitle = '';
     let color = '';
@@ -1246,13 +1330,13 @@ function updateClimateExplorerChart() {
     if (metric === 'anomaly') {
         yData = dataToPlot.map(d => d.anomaly);
         yTitle = 'Temperature Anomaly (°C)';
-        color = '#ff6b6b';
-        title += ' - Temperature Anomaly';
+        color = theme.accentSecondary;
+        title += ' — Temperature Anomaly';
     } else if (metric === 'temperature') {
         yData = dataToPlot.map(d => d.temperature);
         yTitle = 'Absolute Temperature (°C)';
-        color = '#4ecdc4';
-        title += ' - Absolute Temperature';
+        color = theme.accentPrimary;
+        title += ' — Absolute Temperature';
     }
 
     const trace = {
@@ -1260,22 +1344,35 @@ function updateClimateExplorerChart() {
         y: yData,
         type: 'scatter',
         mode: 'lines+markers',
-        name: metric,
+        name: metric === 'anomaly' ? 'Anomaly' : 'Temperature',
         line: { color: color, width: 2 },
-        marker: { size: 4 }
+        marker: { size: 4, color: color }
     };
 
     const layout = {
-        title: title,
-        xaxis: { title: 'Year' },
-        yaxis: { title: yTitle },
+        title: { text: title, font: { family: theme.titleFontFamily, size: 16, color: theme.fontColor } },
+        xaxis: {
+            title: 'Year',
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
+        yaxis: {
+            title: yTitle,
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            zerolinewidth: 1.2,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { color: '#e0e0e0' },
+        font: { family: theme.fontFamily, color: theme.fontColor },
+        hoverlabel: { bgcolor: theme.hoverBg, bordercolor: theme.hoverBorder, font: { color: theme.fontColor } },
         margin: { t: 40, r: 20, b: 40, l: 60 }
     };
 
-    Plotly.newPlot('climate-explorer-chart', [trace], layout, { responsive: true });
+    Plotly.react('climate-explorer-chart', [trace], layout, { responsive: true });
+    generateClimateExplorerInsights(dataToPlot, metric);
 }
 
 
@@ -1327,13 +1424,14 @@ function updateCountryCompare() {
 
     const yTitle = metric === 'anomaly' ? 'Temperature Anomaly (°C)' : 'Absolute Temperature (°C)';
 
+    const theme = getPlotlyTheme();
     const traceA = {
         x: dataA.map(d => d.year),
         y: dataA.map(d => metric === 'anomaly' ? d.anomaly : d.temperature),
         type: 'scatter',
         mode: 'lines',
         name: cA,
-        line: { color: '#ff6b6b' }
+        line: { color: theme.accentPrimary, width: 2 }
     };
 
     const traceB = {
@@ -1342,21 +1440,33 @@ function updateCountryCompare() {
         type: 'scatter',
         mode: 'lines',
         name: cB,
-        line: { color: '#4ecdc4' }
+        line: { color: theme.accentSecondary, width: 2 }
     };
 
     const layout = {
-        title: `Comparison: ${cA} vs ${cB}`,
-        xaxis: { title: 'Year' },
-        yaxis: { title: yTitle },
+        title: { text: `Comparison: ${cA} vs ${cB}`, font: { family: theme.titleFontFamily, size: 16, color: theme.fontColor } },
+        xaxis: {
+            title: 'Year',
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
+        yaxis: {
+            title: yTitle,
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            zerolinewidth: 1.2,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { color: '#e0e0e0' },
+        font: { family: theme.fontFamily, color: theme.fontColor },
+        hoverlabel: { bgcolor: theme.hoverBg, bordercolor: theme.hoverBorder, font: { color: theme.fontColor } },
         margin: { t: 40, r: 20, b: 40, l: 60 },
-        legend: { x: 0.01, y: 0.99 }
+        legend: { x: 0.01, y: 0.99, bgcolor: 'rgba(0,0,0,0)', font: { family: theme.fontFamily, color: theme.fontColor } }
     };
 
-    Plotly.newPlot('country-compare-chart', [traceA, traceB], layout, { responsive: true });
+    Plotly.react('country-compare-chart', [traceA, traceB], layout, { responsive: true });
 
     // Calculate common overlap years
     const yearsA = new Set(dataA.map(d => d.year));
@@ -1378,11 +1488,13 @@ function updateCountryCompare() {
         }
 
         return `
-            <div style="flex: 1; background: #1a2a3a; padding: 15px; border-radius: 8px;">
-                <h3>${countryName}</h3>
-                <p><strong>Observation Period:</strong> ${minYear} - ${maxYear}</p>
-                <p><strong>Observations:</strong> ${obs}</p>
-                <p><strong>Warming Rate:</strong> ${rate}</p>
+            <div class="stat-card" style="flex: 1; min-width: 240px;">
+                <div class="kpi-label">${countryName}</div>
+                <div class="kpi-value text-cyan" style="font-size: 1.5rem; margin-bottom: 0.75rem;">${rate}</div>
+                <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6;">
+                    <div>Period: ${minYear} – ${maxYear}</div>
+                    <div>Observations: ${obs}</div>
+                </div>
             </div>
         `;
     }
@@ -1437,19 +1549,19 @@ function updateWhatChanged() {
 
     let wcHtml = `
         <div class="stat-card">
-            <h3>Period A Mean Anomaly</h3>
-            <p>${meanAnomA.toFixed(3)} °C</p>
-            <p style="font-size: 0.8em; color: #a0a0a0;">Variance: ${varAnomA.toFixed(3)}</p>
+            <div class="kpi-label">Period A Mean Anomaly</div>
+            <div class="kpi-value text-cyan" style="font-size: 2rem;">${meanAnomA.toFixed(3)}<span class="kpi-unit">°C</span></div>
+            <div class="kpi-footer">Variance: ${varAnomA.toFixed(3)}</div>
         </div>
         <div class="stat-card">
-            <h3>Period B Mean Anomaly</h3>
-            <p>${meanAnomB.toFixed(3)} °C</p>
-            <p style="font-size: 0.8em; color: #a0a0a0;">Variance: ${varAnomB.toFixed(3)}</p>
+            <div class="kpi-label">Period B Mean Anomaly</div>
+            <div class="kpi-value text-orange" style="font-size: 2rem;">${meanAnomB.toFixed(3)}<span class="kpi-unit">°C</span></div>
+            <div class="kpi-footer">Variance: ${varAnomB.toFixed(3)}</div>
         </div>
-        <div class="stat-card" style="border: 1px solid ${diffAnom > 0 ? '#ff7c7c' : '#7cb3ff'};">
-            <h3>Difference in Mean</h3>
-            <p style="color: ${diffAnom > 0 ? '#ff7c7c' : '#7cb3ff'};">${diffAnom > 0 ? '+' : ''}${diffAnom.toFixed(3)} °C</p>
-            <p style="font-size: 0.8em; color: #a0a0a0;">Var Change: ${varChange > 0 ? '+' : ''}${varChange.toFixed(3)}</p>
+        <div class="stat-card" style="border-color: ${diffAnom > 0 ? 'var(--accent-heating)' : 'var(--accent-primary)'};">
+            <div class="kpi-label">Difference in Mean</div>
+            <div class="kpi-value ${diffAnom > 0 ? 'text-red' : 'text-cyan'}" style="font-size: 2rem;">${diffAnom > 0 ? '+' : ''}${diffAnom.toFixed(3)}<span class="kpi-unit">°C</span></div>
+            <div class="kpi-footer">Variance Shift: ${varChange > 0 ? '+' : ''}${varChange.toFixed(3)}</div>
         </div>
     `;
     document.getElementById('wc-results').innerHTML = wcHtml;
@@ -1486,22 +1598,34 @@ function updateCountryProfile() {
     const validData = data.filter(d => d.anomaly !== null && d.anomaly !== undefined);
 
     // 1. Chart
+    const theme = getPlotlyTheme();
     const trace1 = {
         x: data.map(d => d.year),
         y: data.map(d => d.temperature),
         type: 'scatter',
         mode: 'lines',
         name: 'Temperature',
-        line: { color: '#ffb74d' }
+        line: { color: theme.accentPrimary, width: 2 }
     };
     const layout = {
         margin: { t: 20, r: 20, b: 40, l: 40 },
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { color: '#e0e0e0' },
-        yaxis: { title: 'Temperature (°C)' }
+        font: { family: theme.fontFamily, color: theme.fontColor },
+        hoverlabel: { bgcolor: theme.hoverBg, bordercolor: theme.hoverBorder, font: { color: theme.fontColor } },
+        xaxis: {
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
+        yaxis: {
+            title: 'Temperature (°C)',
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        }
     };
-    Plotly.newPlot('cp-timeseries-chart', [trace1], layout, { responsive: true });
+    Plotly.react('cp-timeseries-chart', [trace1], layout, { responsive: true });
 
     // 2. Decades
     const decades = {};
@@ -1537,10 +1661,10 @@ function updateCountryProfile() {
             if (r !== null) rate = r.toFixed(3);
         }
         decadeHtml += `
-            <tr style="border-bottom: 1px solid #1a2a3a;">
-                <td style="padding: 5px;">${dec}s</td>
-                <td style="padding: 5px; color: ${mAnom > 0 ? '#ff7c7c' : '#7cb3ff'};">${mAnom > 0 ? '+' : ''}${mAnom}</td>
-                <td style="padding: 5px;">${rate}</td>
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+                <td style="padding: 6px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${dec}s</td>
+                <td style="padding: 6px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums; color: ${mAnom > 0 ? 'var(--accent-heating)' : 'var(--accent-cooling)'};">${mAnom > 0 ? '+' : ''}${mAnom}</td>
+                <td style="padding: 6px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${rate}</td>
             </tr>
         `;
     });
@@ -1550,11 +1674,11 @@ function updateCountryProfile() {
     const extremes = [...validData].sort((a, b) => Math.abs(b.anomaly) - Math.abs(a.anomaly)).slice(0, 10);
     let extremeHtml = '';
     extremes.forEach(d => {
-        const color = d.anomaly > 0 ? '#ff7c7c' : '#7cb3ff';
+        const color = d.anomaly > 0 ? 'var(--accent-heating)' : 'var(--accent-cooling)';
         extremeHtml += `
-            <tr style="border-bottom: 1px solid #1a2a3a;">
-                <td style="padding: 5px;">${d.year}</td>
-                <td style="padding: 5px; color: ${color};">${d.anomaly > 0 ? '+' : ''}${d.anomaly.toFixed(3)}</td>
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+                <td style="padding: 6px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${d.year}</td>
+                <td style="padding: 6px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums; color: ${color};">${d.anomaly > 0 ? '+' : ''}${d.anomaly.toFixed(3)}</td>
             </tr>
         `;
     });
@@ -1664,6 +1788,7 @@ function updateStatisticalDistribution() {
         return;
     }
 
+    const theme = getPlotlyTheme();
     let traces = [];
     if (plotType === 'histogram') {
         if (p1Data.length > 0) {
@@ -1672,7 +1797,7 @@ function updateStatisticalDistribution() {
                 type: 'histogram',
                 name: `Period 1 (${p1Start}-${p1End})`,
                 opacity: 0.7,
-                marker: { color: '#7cb3ff' }
+                marker: { color: theme.accentCooling }
             });
         }
         if (p2Data.length > 0) {
@@ -1681,7 +1806,7 @@ function updateStatisticalDistribution() {
                 type: 'histogram',
                 name: `Period 2 (${p2Start}-${p2End})`,
                 opacity: 0.7,
-                marker: { color: '#ff7c7c' }
+                marker: { color: theme.accentSecondary }
             });
         }
     } else { // box
@@ -1690,7 +1815,7 @@ function updateStatisticalDistribution() {
                 y: p1Data,
                 type: 'box',
                 name: `Period 1 (${p1Start}-${p1End})`,
-                marker: { color: '#7cb3ff' }
+                marker: { color: theme.accentCooling }
             });
         }
         if (p2Data.length > 0) {
@@ -1698,7 +1823,7 @@ function updateStatisticalDistribution() {
                 y: p2Data,
                 type: 'box',
                 name: `Period 2 (${p2Start}-${p2End})`,
-                marker: { color: '#ff7c7c' }
+                marker: { color: theme.accentSecondary }
             });
         }
     }
@@ -1708,17 +1833,81 @@ function updateStatisticalDistribution() {
     const yaxisTitle = plotType === 'histogram' ? 'Count' : 'Anomaly (°C)';
 
     const layout = {
-        title: `Anomaly Distribution Shift: ${geoType === 'global' ? 'Global' : geoValue}`,
+        title: { text: `Anomaly Distribution Shift: ${geoType === 'global' ? 'Global' : geoValue}`, font: { family: theme.titleFontFamily, size: 16, color: theme.fontColor } },
         barmode: barmode,
-        xaxis: { title: xaxisTitle },
-        yaxis: { title: yaxisTitle },
+        xaxis: {
+            title: xaxisTitle,
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
+        yaxis: {
+            title: yaxisTitle,
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { color: '#e0e0e0' },
+        font: { family: theme.fontFamily, color: theme.fontColor },
+        hoverlabel: { bgcolor: theme.hoverBg, bordercolor: theme.hoverBorder, font: { color: theme.fontColor } },
         margin: { t: 40, r: 20, b: 40, l: 60 }
     };
 
-    Plotly.newPlot('sd-distribution-chart', traces, layout, { responsive: true });
+    Plotly.react('sd-distribution-chart', traces, layout, { responsive: true });
+
+    // Populate regression stats table
+    const calcRegression = (pts) => {
+        const n = pts.length;
+        if (n < 2) return { n, slope: 'N/A', rate: 'N/A', r2: 'N/A' };
+        let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+        pts.forEach(p => {
+            sumX += p.year;
+            sumY += p.anomaly;
+            sumXY += p.year * p.anomaly;
+            sumX2 += p.year * p.year;
+            sumY2 += p.anomaly * p.anomaly;
+        });
+        const denomX = (n * sumX2 - sumX * sumX);
+        const denomY = (n * sumY2 - sumY * sumY);
+        if (denomX === 0) return { n, slope: 'N/A', rate: 'N/A', r2: 'N/A' };
+        const slope = (n * sumXY - sumX * sumY) / denomX;
+        const rate = slope * 10;
+        const r2 = (denomY === 0) ? 0 : Math.pow((n * sumXY - sumX * sumY), 2) / (denomX * denomY);
+        return {
+            n,
+            slope: slope.toFixed(5),
+            rate: rate.toFixed(4) + ' °C/dec',
+            r2: r2.toFixed(4)
+        };
+    };
+
+    const p1Pts = validData.filter(d => d.year >= p1Start && d.year <= p1End);
+    const p2Pts = validData.filter(d => d.year >= p2Start && d.year <= p2End);
+    const reg1 = calcRegression(p1Pts);
+    const reg2 = calcRegression(p2Pts);
+
+    const regTbody = document.getElementById('sd-regression-tbody');
+    if (regTbody) {
+        regTbody.innerHTML = `
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+                <td style="font-weight: 600; color: var(--accent-primary);">P1 (${p1Start}–${p1End})</td>
+                <td>${p1Data.length}</td>
+                <td>${reg1.n}</td>
+                <td>${reg1.slope}</td>
+                <td style="color: var(--accent-primary);">${reg1.rate}</td>
+                <td>${reg1.r2}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+                <td style="font-weight: 600; color: var(--accent-heating);">P2 (${p2Start}–${p2End})</td>
+                <td>${p2Data.length}</td>
+                <td>${reg2.n}</td>
+                <td>${reg2.slope}</td>
+                <td style="color: var(--accent-heating);">${reg2.rate}</td>
+                <td>${reg2.r2}</td>
+            </tr>
+        `;
+    }
 }
 
 
@@ -1748,12 +1937,13 @@ function updateSeasonalClimateExplorer() {
         return;
     }
 
+    const theme = getPlotlyTheme();
     const traces = [];
     const colors = {
-        'Winter': '#7cb3ff', // blue
-        'Spring': '#81c784', // green
-        'Summer': '#ff7c7c', // red
-        'Autumn': '#ffb74d'  // orange
+        'Winter': theme.accentCooling,    // Slate blue
+        'Spring': theme.accentGreen,      // Sage green
+        'Summer': theme.accentSecondary,  // Terracotta / warm clay
+        'Autumn': theme.accentAmber       // Ochre
     };
 
     let statsHtml = '';
@@ -1784,7 +1974,7 @@ function updateSeasonalClimateExplorer() {
             y: y,
             mode: 'lines',
             name: season,
-            line: { color: colors[season] }
+            line: { color: colors[season], width: 2 }
         });
 
         // Add trendline
@@ -1800,30 +1990,43 @@ function updateSeasonalClimateExplorer() {
                 y: yFit,
                 mode: 'lines',
                 name: `${season} Trend`,
-                line: { color: colors[season], dash: 'dot', width: 2 },
+                line: { color: colors[season], dash: 'dot', width: 1.5 },
                 hoverinfo: 'skip'
             });
 
             statsHtml += `
-                <div class="stat-box" style="flex: 1; min-width: 150px; border-left: 4px solid ${colors[season]};">
+                <div class="stat-box" style="flex: 1; min-width: 150px; border-left: 3px solid ${colors[season]};">
                     <h4>${season} Warming Rate</h4>
-                    <div class="stat-value" style="color: ${rate > 0 ? '#ff7c7c' : '#7cb3ff'}">${rate > 0 ? '+' : ''}${rate.toFixed(3)} °C/dec</div>
+                    <div class="stat-value" style="color: ${rate > 0 ? theme.accentSecondary : theme.accentCooling}; font-size: 1.5rem; font-variant-numeric: tabular-nums;">${rate > 0 ? '+' : ''}${rate.toFixed(3)} <span style="font-size: 0.8rem; font-weight: 400; color: ${theme.axisColor};">°C/dec</span></div>
                 </div>
             `;
         }
     });
 
     const layout = {
-        title: `Global Seasonal Temperature Anomalies`,
-        xaxis: { title: 'Year' },
-        yaxis: { title: 'Anomaly (°C)' },
+        title: { text: `Global Seasonal Temperature Anomalies`, font: { family: theme.titleFontFamily, size: 16, color: theme.fontColor } },
+        xaxis: {
+            title: { text: 'Year', font: { family: theme.fontFamily, size: 12, color: theme.fontColor } },
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
+        yaxis: {
+            title: { text: 'Anomaly (°C)', font: { family: theme.fontFamily, size: 12, color: theme.fontColor } },
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            zerolinewidth: 1.2,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { color: '#e0e0e0' },
+        font: { family: theme.fontFamily, color: theme.fontColor },
+        legend: { font: { family: theme.fontFamily, size: 11, color: theme.fontColor }, bgcolor: 'rgba(0,0,0,0)' },
+        hoverlabel: { bgcolor: theme.hoverBg, bordercolor: theme.hoverBorder, font: { family: theme.fontFamily, color: theme.fontColor } },
         margin: { t: 40, r: 20, b: 40, l: 60 }
     };
 
-    Plotly.newPlot('se-seasonal-chart', traces, layout, { responsive: true });
+    Plotly.react('se-seasonal-chart', traces, layout, { responsive: true, displayModeBar: false });
 
     document.getElementById('se-stats-container').innerHTML = statsHtml;
 }
@@ -1864,23 +2067,36 @@ function updateDataQualityPanel() {
         counts.push(yearCoverage[y] || 0);
     }
 
+    const theme = getPlotlyTheme();
     const trace1 = {
         x: years,
         y: counts,
         type: 'scatter',
         mode: 'lines',
         fill: 'tozeroy',
+        fillcolor: theme.accentPrimaryLight,
         name: 'Countries with Data',
-        line: { color: '#81c784' }
+        line: { color: theme.accentPrimary, width: 2 }
     };
     const layout1 = {
         margin: { t: 20, r: 20, b: 40, l: 40 },
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { color: '#e0e0e0' },
-        yaxis: { title: 'Count' }
+        font: { family: theme.fontFamily, color: theme.fontColor },
+        hoverlabel: { bgcolor: theme.hoverBg, bordercolor: theme.hoverBorder, font: { color: theme.fontColor } },
+        xaxis: {
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
+        yaxis: {
+            title: 'Reporting Nations',
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        }
     };
-    Plotly.newPlot('dq-coverage-chart', [trace1], layout1, { responsive: true });
+    Plotly.react('dq-coverage-chart', [trace1], layout1, { responsive: true });
 
     // 2. Start Year & Missing Data per Country
     const countryStats = {};
@@ -1910,9 +2126,9 @@ function updateDataQualityPanel() {
     let startHtml = '';
     statsArray.forEach(s => {
         startHtml += `
-            <tr style="border-bottom: 1px solid #1a2a3a;">
-                <td style="padding: 5px;">${s.country}</td>
-                <td style="padding: 5px;">${s.firstYear || 'No Data'}</td>
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+                <td style="padding: 6px 10px; font-family: var(--font-body);">${s.country}</td>
+                <td style="padding: 6px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums; color: var(--accent-primary);">${s.firstYear || 'No Data'}</td>
             </tr>
         `;
     });
@@ -1927,13 +2143,13 @@ function updateDataQualityPanel() {
     let missingHtml = '';
     statsArray.forEach(s => {
         const pct = ((s.missingYears / s.totalYears) * 100).toFixed(1);
-        const color = pct > 20 ? '#ff7c7c' : (pct > 5 ? '#ffb74d' : '#81c784');
+        const color = pct > 20 ? 'var(--accent-heating)' : (pct > 5 ? 'var(--accent-amber)' : 'var(--accent-green)');
         missingHtml += `
-            <tr style="border-bottom: 1px solid #1a2a3a;">
-                <td style="padding: 5px;">${s.country}</td>
-                <td style="padding: 5px;">${s.totalYears}</td>
-                <td style="padding: 5px;">${s.missingYears}</td>
-                <td style="padding: 5px; color: ${color};">${pct}%</td>
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+                <td style="padding: 6px 10px; font-family: var(--font-body);">${s.country}</td>
+                <td style="padding: 6px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${s.totalYears}</td>
+                <td style="padding: 6px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${s.missingYears}</td>
+                <td style="padding: 6px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums; color: ${color};">${pct}%</td>
             </tr>
         `;
     });
@@ -2028,13 +2244,13 @@ function updateDecadeAnalysis() {
         }
 
         html += `
-            <tr style="border-bottom: 1px solid #1a2a3a;">
-                <td style="padding: 10px;">${dec}s</td>
-                <td style="padding: 10px;">${pts.length}</td>
-                <td style="padding: 10px;">${mTemp}</td>
-                <td style="padding: 10px; color: ${mAnom > 0 ? '#ff7c7c' : '#7cb3ff'};">${mAnom > 0 ? '+' : ''}${mAnom.toFixed(3)}</td>
-                <td style="padding: 10px;">${rate}</td>
-                <td style="padding: 10px;">${vAnom}</td>
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+                <td style="padding: 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${dec}s</td>
+                <td style="padding: 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${pts.length}</td>
+                <td style="padding: 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${mTemp}</td>
+                <td style="padding: 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums; color: ${mAnom > 0 ? 'var(--accent-heating)' : 'var(--accent-cooling)'};">${mAnom > 0 ? '+' : ''}${mAnom.toFixed(3)}</td>
+                <td style="padding: 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${rate}</td>
+                <td style="padding: 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${vAnom}</td>
             </tr>
         `;
     });
@@ -2079,25 +2295,38 @@ function updateAnomalyHeatmap() {
         z.push(row);
     });
 
+    const theme = getPlotlyTheme();
     const trace = {
         z: z,
         x: years,
         y: countries,
         type: 'heatmap',
-        colorscale: 'RdBu',
-        reversescale: true,
+        colorscale: theme.divergingColorscale,
+        reversescale: false,
         zmin: -2.5,
-        zmax: 2.5
+        zmax: 2.5,
+        colorbar: {
+            title: "°C",
+            tickfont: { family: theme.fontFamily, color: theme.fontColor },
+            titlefont: { family: theme.fontFamily, color: theme.fontColor }
+        }
     };
 
     const layout = {
         margin: { t: 20, r: 20, b: 40, l: 150 },
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { color: '#e0e0e0' }
+        font: { family: theme.fontFamily, color: theme.fontColor },
+        hoverlabel: { bgcolor: theme.hoverBg, bordercolor: theme.hoverBorder, font: { color: theme.fontColor } },
+        xaxis: {
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
+        yaxis: {
+            tickfont: { family: theme.fontFamily, size: 10, color: theme.fontColor }
+        }
     };
 
-    Plotly.newPlot('anomaly-heatmap-chart', [trace], layout, { responsive: true });
+    Plotly.react('anomaly-heatmap-chart', [trace], layout, { responsive: true });
 }
 
 // ============================================================
@@ -2160,34 +2389,50 @@ function updateClimateVolatility() {
         }
     }
 
+    const theme = getPlotlyTheme();
     const trace = {
         x: years,
         y: volatility,
         type: 'scatter',
         mode: 'lines',
-        line: { color: '#ab47bc' },
-        fill: 'tozeroy'
+        line: { color: theme.accentSecondary, width: 2 },
+        fill: 'tozeroy',
+        fillcolor: theme.accentSecondaryLight
     };
 
     const layout = {
         margin: { t: 20, r: 20, b: 40, l: 40 },
         paper_bgcolor: 'rgba(0,0,0,0)',
         plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { color: '#e0e0e0' },
-        yaxis: { title: 'YoY Absolute Change (°C)' }
+        font: { family: theme.fontFamily, color: theme.fontColor },
+        hoverlabel: { bgcolor: theme.hoverBg, bordercolor: theme.hoverBorder, font: { color: theme.fontColor } },
+        xaxis: {
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        },
+        yaxis: {
+            title: 'YoY Absolute Change (°C)',
+            gridcolor: theme.gridColor,
+            zerolinecolor: theme.zeroLineColor,
+            tickfont: { family: theme.fontFamily, size: 9, color: theme.axisColor }
+        }
     };
 
-    Plotly.newPlot('climate-volatility-chart', [trace], layout, { responsive: true });
+    Plotly.react('climate-volatility-chart', [trace], layout, { responsive: true });
 
     const avgVol = volatility.length > 0 ? (sumVol / volatility.length).toFixed(3) : 'N/A';
+    const maxVol = volatility.length > 0 ? Math.max(...volatility).toFixed(3) : 'N/A';
     document.getElementById('cv-stats-container').innerHTML = `
-        <div class="stat-card">
-            <h3>Average Volatility</h3>
-            <p>${avgVol} °C/yr</p>
+        <div class="stat-card" style="flex: 1; min-width: 220px;">
+            <div class="kpi-label">Average Volatility</div>
+            <div class="kpi-value text-orange" style="font-size: 2rem;">${avgVol}<span class="kpi-unit">°C / yr</span></div>
+            <div class="kpi-footer">Inter-annual deviation mean</div>
         </div>
-        <div class="stat-card">
-            <h3>Max Volatility</h3>
-            <p>${volatility.length > 0 ? Math.max(...volatility).toFixed(3) : 'N/A'} °C/yr</p>
+        <div class="stat-card" style="flex: 1; min-width: 220px;">
+            <div class="kpi-label">Maximum Volatility</div>
+            <div class="kpi-value text-red" style="font-size: 2rem;">${maxVol}<span class="kpi-unit">°C / yr</span></div>
+            <div class="kpi-footer">Peak year-over-year jump</div>
         </div>
     `;
 }
@@ -2251,14 +2496,14 @@ function updateExtremeAnomalyDetector() {
 
     let html = '';
     data.forEach(d => {
-        const color = d.anomaly > 0 ? '#ff7c7c' : '#7cb3ff';
+        const color = d.anomaly > 0 ? 'var(--accent-heating)' : 'var(--accent-cooling)';
         const temp = d.temperature !== null && d.temperature !== undefined ? d.temperature.toFixed(3) : 'N/A';
         html += `
-            <tr style="border-bottom: 1px solid #1a2a3a;">
-                <td style="padding: 10px;">${d.year}</td>
-                <td style="padding: 10px;">${d.location}</td>
-                <td style="padding: 10px; color: ${color};">${d.anomaly > 0 ? '+' : ''}${d.anomaly.toFixed(3)}</td>
-                <td style="padding: 10px;">${temp}</td>
+            <tr style="border-bottom: 1px solid var(--border-subtle);">
+                <td style="padding: 8px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${d.year}</td>
+                <td style="padding: 8px 10px; font-family: var(--font-body);">${d.location}</td>
+                <td style="padding: 8px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums; color: ${color};">${d.anomaly > 0 ? '+' : ''}${d.anomaly.toFixed(3)}</td>
+                <td style="padding: 8px 10px; font-family: var(--font-body); font-variant-numeric: tabular-nums;">${temp}</td>
             </tr>
         `;
     });
@@ -2269,7 +2514,7 @@ function updateExtremeAnomalyDetector() {
 // ============================================================
 // DYNAMIC INSIGHTS (PHASE 13)
 // ============================================================
-function generateInsights(data, metric) {
+function generateClimateExplorerInsights(data, metric) {
     const list = document.getElementById('ce-insights-list');
     if (!data || data.length === 0) {
         list.innerHTML = '<li>No data available for insights.</li>';
@@ -2381,6 +2626,59 @@ function exportClimateExplorerData() {
     link.click();
     document.body.removeChild(link);
 }
+
+// ============================================================
+// DYNAMIC THEME REFRESH
+// ============================================================
+
+function refreshAllCharts() {
+    if (!window.Plotly) return;
+    try {
+        if (globalData && globalData.length > 0 && document.getElementById("globalChart")) {
+            createGlobalChart();
+        }
+        if (window.__renderWorldMap) {
+            window.__renderWorldMap();
+        }
+        const select = document.getElementById("countrySelect");
+        if (select && select.value && document.getElementById("countryChart")) {
+            updateCountryChart(select.value);
+        }
+        if (continentData && continentData.length > 0 && document.getElementById("continentChart")) {
+            createContinentChart();
+        }
+        if (document.getElementById('climate-explorer-chart')) {
+            updateClimateExplorerChart();
+        }
+        if (document.getElementById('country-compare-chart')) {
+            updateCountryCompare();
+        }
+        if (document.getElementById('cp-timeseries-chart')) {
+            updateCountryProfile();
+        }
+        if (document.getElementById('sd-distribution-chart')) {
+            updateStatisticalDistribution();
+        }
+        if (document.getElementById('se-seasonal-chart')) {
+            updateSeasonalClimateExplorer();
+        }
+        if (document.getElementById('dq-coverage-chart')) {
+            updateDataQualityPanel();
+        }
+        if (document.getElementById('anomaly-heatmap-chart')) {
+            updateAnomalyHeatmap();
+        }
+        if (document.getElementById('climate-volatility-chart')) {
+            updateClimateVolatility();
+        }
+    } catch (err) {
+        console.warn("[Plotly Theme Sync]", err);
+    }
+}
+
+window.addEventListener('themeChanged', () => {
+    refreshAllCharts();
+});
 
 // START
 // ============================================================
