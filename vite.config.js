@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import { resolve } from "path";
 import fs from "fs";
 
@@ -37,13 +37,16 @@ function copyClimateDatasets() {
   };
 }
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ mode }) => {
   const isProd = mode === "production";
   // Default to repository project-site subpath for GitHub Pages in production; use / for dev
-  const basePath = process.env.VITE_BASE_PATH || (isProd ? "/Global-Vision/" : "/");
+  const repositoryRoot = resolve(__dirname);
+  const env = loadEnv(mode, repositoryRoot);
+  const basePath = process.env.VITE_BASE_PATH || env.VITE_BASE_PATH || (isProd ? "/Global-vision/" : "/");
 
   return {
     root: "dashboard",
+    envDir: repositoryRoot,
     base: basePath,
     publicDir: resolve(__dirname, "dashboard/public"),
     server: {

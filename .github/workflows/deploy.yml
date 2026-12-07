@@ -34,9 +34,13 @@ jobs:
       - name: Install Node Dependencies
         run: npm ci
 
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
       - name: Build Static Site with Vite
         env:
-          VITE_BASE_PATH: /Global-Vision/
+          VITE_BASE_PATH: ${{ secrets.VITE_BASE_PATH || steps.pages.outputs.base_path || '/' }}
           VITE_GA_MEASUREMENT_ID: ${{ secrets.VITE_GA_MEASUREMENT_ID }}
           VITE_FORMSPREE_ENDPOINT: ${{ secrets.VITE_FORMSPREE_ENDPOINT }}
         run: npm run build

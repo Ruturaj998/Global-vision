@@ -16,6 +16,7 @@ let summaryData = {};
 
 let animationTimer = null;
 let showingMovingAverage = false;
+const appliedChartFilters = new Map();
 
 // ============================================================
 // PLOTLY EDITORIAL THEME ENGINE
@@ -26,30 +27,30 @@ function getPlotlyTheme() {
     if (isDark) {
         return {
             isDark: true,
-            fontColor: '#E9E3D9',
+            fontColor: '#ebe9e0',
             fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
             titleFontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-            axisColor: '#B8B1A6',
-            gridColor: '#383D40',
-            zeroLineColor: '#4A5055',
-            accentPrimary: '#8AA8AE',      // Pale sea glass teal
-            accentPrimaryHover: '#A5C3C9',
-            accentPrimaryLight: 'rgba(138, 168, 174, 0.15)',
+            axisColor: '#bcbcaf',
+            gridColor: '#373a33',
+            zeroLineColor: '#55594e',
+            accentPrimary: '#b1c5a8',      // Pale sea glass teal
+            accentPrimaryHover: '#c7d5bd',
+            accentPrimaryLight: 'rgba(177, 197, 168, 0.15)',
             accentSecondary: '#D47A6A',    // Soft clay terracotta
             accentSecondaryLight: 'rgba(212, 122, 106, 0.15)',
             accentAmber: '#E2B88F',        // Ochre
             accentCooling: '#527E94',      // Slate blue
             accentGreen: '#6E9C85',        // Sage
-            hoverBg: '#202529',
-            hoverBorder: '#4A5055',
-            mapOcean: '#171A1D',
-            mapLand: '#202529',
-            mapCoast: '#4A5055',
-            mapCountry: '#383D40',
+            hoverBg: '#222420',
+            hoverBorder: '#55594e',
+            mapOcean: '#1b1c19',
+            mapLand: '#222420',
+            mapCoast: '#55594e',
+            mapCountry: '#373a33',
             divergingColorscale: [
                 [0.0, '#527E94'],
-                [0.25, '#8AA8AE'],
-                [0.5, '#282E33'],
+                [0.25, '#b1c5a8'],
+                [0.5, '#2a2d27'],
                 [0.75, '#D47A6A'],
                 [1.0, '#E06D58']
             ]
@@ -57,26 +58,26 @@ function getPlotlyTheme() {
     } else {
         return {
             isDark: false,
-            fontColor: '#2A2F35',
+            fontColor: '#16243b',
             fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
             titleFontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-            axisColor: '#596169',
-            gridColor: '#E1DCD3',
-            zeroLineColor: '#CEC6B9',
-            accentPrimary: '#426A75',      // Slate teal / ink teal
-            accentPrimaryHover: '#32525B',
-            accentPrimaryLight: 'rgba(66, 106, 117, 0.12)',
+            axisColor: '#526582',
+            gridColor: '#dde5f0',
+            zeroLineColor: '#c5d2e4',
+            accentPrimary: '#2552c2',      // Slate teal / ink teal
+            accentPrimaryHover: '#1b419f',
+            accentPrimaryLight: 'rgba(37, 82, 194, 0.12)',
             accentSecondary: '#A84632',    // Terracotta / warm clay
             accentSecondaryLight: 'rgba(168, 70, 50, 0.12)',
             accentAmber: '#C79F78',        // Ochre
             accentCooling: '#3A5A6B',      // Slate blue
             accentGreen: '#557A68',        // Sage green
-            hoverBg: '#FDFCFB',
-            hoverBorder: '#CEC6B9',
-            mapOcean: '#F4F1EA',
-            mapLand: '#EDE8DE',
-            mapCoast: '#CEC6B9',
-            mapCountry: '#E1DCD3',
+            hoverBg: '#ffffff',
+            hoverBorder: '#c5d2e4',
+            mapOcean: '#f3f6fa',
+            mapLand: '#eef3fa',
+            mapCoast: '#c5d2e4',
+            mapCountry: '#dde5f0',
             // Continuous diverging scale: #3A5A6B -> #7594A3 -> #EAE6E1 -> #D47A6A -> #A84632
             divergingColorscale: [
                 [0.0, '#3A5A6B'],
@@ -95,7 +96,7 @@ function getPlotlyTheme() {
 
 async function loadDashboardData() {
     const loader = document.getElementById("dataStatus");
-    if (loader) loader.textContent = "FETCHING DATA...";
+    if (loader) loader.textContent = "Loading data";
 
     try {
         const fetches = [
@@ -155,13 +156,13 @@ async function loadDashboardData() {
         }
 
         console.log("Dashboard data loaded.");
-        if (loader) loader.textContent = "INITIALIZING...";
+        if (loader) loader.textContent = "Preparing charts";
         initializeDashboard();
 
     } catch (error) {
         console.error("Dashboard data loading failed:", error);
         showError("Unable to load dashboard data: " + error.message);
-        if (loader) loader.textContent = "DATA ERROR";
+        if (loader) loader.textContent = "Data unavailable";
     }
 }
 
@@ -263,7 +264,7 @@ function updateDataStatus() {
 
     if (globalRecords > 0 && countryRecords > 0) {
 
-        status.textContent = "ANALYSIS READY";
+        status.textContent = "Data ready";
 
         dot.style.background = "#22c55e";
         dot.style.boxShadow =
@@ -271,7 +272,7 @@ function updateDataStatus() {
 
     } else {
 
-        status.textContent = "DATA ERROR";
+        status.textContent = "Data unavailable";
 
         dot.style.background = "#ef4444";
         dot.style.boxShadow = "none";
@@ -304,7 +305,7 @@ function createGlobalChart() {
         mode: "lines",
         name: "Temperature Anomaly",
         line: {
-            color: theme.accentSecondary,
+            color: theme.accentPrimary,
             width: 1.8
         },
         visible: !showingMovingAverage
@@ -339,22 +340,17 @@ function createGlobalChart() {
 
 
     const anomalyBtn = document.getElementById("anomalyBtn");
-    if (anomalyBtn) {
-        anomalyBtn.onclick = () => {
-            if (!document.getElementById("globalChart")) return;
-            showingMovingAverage = false;
-            Plotly.restyle("globalChart", { visible: [true, false] });
-        };
-    }
-
     const movingBtn = document.getElementById("movingBtn");
-    if (movingBtn) {
-        movingBtn.onclick = () => {
-            if (!document.getElementById("globalChart")) return;
-            showingMovingAverage = true;
-            Plotly.restyle("globalChart", { visible: [false, true] });
-        };
-    }
+    const showSeries = (moving) => {
+        showingMovingAverage = moving;
+        anomalyBtn?.setAttribute('aria-pressed', String(!moving));
+        movingBtn?.setAttribute('aria-pressed', String(moving));
+        anomalyBtn?.classList.toggle('active', !moving);
+        movingBtn?.classList.toggle('active', moving);
+        Plotly.restyle("globalChart", { visible: [!moving, moving] });
+    };
+    if (anomalyBtn) anomalyBtn.onclick = () => showSeries(false);
+    if (movingBtn) movingBtn.onclick = () => showSeries(true);
 
 }
 
@@ -464,7 +460,7 @@ function createWorldMap() {
     playPauseBtn.addEventListener('click', () => {
         isPlaying = !isPlaying;
         if (isPlaying) {
-            playPauseBtn.textContent = '⏸ Pause';
+            setPlaybackButton(playPauseBtn, true, 'temperature map');
             playInterval = setInterval(() => {
                 let yr = parseInt(yearSlider.value);
                 if (yr >= parseInt(yearSlider.max)) {
@@ -476,7 +472,7 @@ function createWorldMap() {
                 renderMap();
             }, 500); // 500ms per year
         } else {
-            playPauseBtn.textContent = '▶ Play';
+            setPlaybackButton(playPauseBtn, false, 'temperature map');
             clearInterval(playInterval);
         }
     });
@@ -849,6 +845,14 @@ function updateMapYear(year) {
 // PLAY ANIMATION
 // ============================================================
 
+function setPlaybackButton(button, playing, subject) {
+    const label = `${playing ? 'Pause' : 'Play'} ${subject}`;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.querySelector('[data-play-icon]').hidden = playing;
+    button.querySelector('[data-pause-icon]').hidden = !playing;
+}
+
 function toggleAnimation() {
 
     const button =
@@ -870,16 +874,14 @@ function toggleAnimation() {
 
         animationTimer = null;
 
-        button.textContent =
-            "▶ PLAY";
+        setPlaybackButton(button, false, 'temperature timeline');
 
         return;
 
     }
 
 
-    button.textContent =
-        "⏸ PAUSE";
+    setPlaybackButton(button, true, 'temperature timeline');
 
 
     animationTimer =
@@ -972,8 +974,6 @@ function generateInsights() {
 
         {
 
-            icon: "📈",
-
             title:
                 "Strong Long-Term Trend",
 
@@ -988,8 +988,6 @@ function generateInsights() {
 
         {
 
-            icon: "⚡",
-
             title:
                 "Warming Is Accelerating",
 
@@ -1003,8 +1001,6 @@ function generateInsights() {
 
         {
 
-            icon: "🔥",
-
             title:
                 "Warmest Decade",
 
@@ -1017,8 +1013,6 @@ function generateInsights() {
 
 
         {
-
-            icon: "🌡",
 
             title:
                 "Highest Regional Warming Rate",
@@ -1046,10 +1040,6 @@ function generateInsights() {
 
 
             div.innerHTML = `
-
-                <div class="insight-icon">
-                    ${insight.icon}
-                </div>
 
                 <h3>
                     ${insight.title}
@@ -1150,36 +1140,20 @@ function chartLayout(yTitle, customTitle) {
 // ============================================================
 
 function setupNavigation() {
-
-    const links =
-        document.querySelectorAll(
-            "nav a"
-        );
-
-
-    links.forEach(link => {
-
-        link.addEventListener(
-            "click",
-            () => {
-
-                links.forEach(
-                    l =>
-                        l.classList.remove(
-                            "active"
-                        )
-                );
-
-
-                link.classList.add(
-                    "active"
-                );
-
+    const links = document.querySelectorAll('.dashboard-nav a');
+    const updateCurrentLink = () => {
+        const target = location.hash || '#overview';
+        links.forEach(link => {
+            if (link.hash === target) {
+                link.setAttribute('aria-current', 'location');
+            } else {
+                link.removeAttribute('aria-current');
             }
-        );
+        });
+    };
 
-    });
-
+    updateCurrentLink();
+    window.addEventListener('hashchange', updateCurrentLink);
 }
 
 
@@ -1289,12 +1263,35 @@ function initializeClimateExplorer() {
     updateClimateExplorerChart();
 }
 
-function updateClimateExplorerChart() {
-    const geoType = document.getElementById('ce-geo-type').value;
-    const geoValue = document.getElementById('ce-geo-value').value;
-    const metric = document.getElementById('ce-metric').value;
-    const startYear = parseInt(document.getElementById('ce-start-year').value) || 1750;
-    const endYear = parseInt(document.getElementById('ce-end-year').value) || 2015;
+function getClimateExplorerYearRange() {
+    const startYear = document.getElementById('ce-start-year').value;
+    const endYear = document.getElementById('ce-end-year').value;
+    return {
+        startYear: startYear === '' ? 1750 : Number(startYear),
+        endYear: endYear === '' ? 2015 : Number(endYear)
+    };
+}
+
+function showEmptyChart(id, message) {
+    const chart = document.getElementById(id);
+    if (chart.data) Plotly.purge(chart);
+    const emptyState = document.createElement('div');
+    emptyState.style.padding = '20px';
+    emptyState.style.textAlign = 'center';
+    emptyState.textContent = message;
+    chart.replaceChildren(emptyState);
+}
+
+function updateClimateExplorerChart(filters) {
+    if (!filters) {
+        const geoType = document.getElementById('ce-geo-type').value;
+        const geoValue = document.getElementById('ce-geo-value').value;
+        const metric = document.getElementById('ce-metric').value;
+        const { startYear, endYear } = getClimateExplorerYearRange();
+        filters = { geoType, geoValue, metric, startYear, endYear };
+        appliedChartFilters.set(updateClimateExplorerChart, filters);
+    }
+    const { geoType, geoValue, metric, startYear, endYear } = filters;
 
     let dataToPlot = [];
     let title = '';
@@ -1317,7 +1314,14 @@ function updateClimateExplorerChart() {
     dataToPlot.sort((a, b) => a.year - b.year);
 
     if (dataToPlot.length === 0) {
-        document.getElementById('climate-explorer-chart').innerHTML = '<div style="padding: 20px; text-align: center;">No data available for the selected criteria.</div>';
+        showEmptyChart('climate-explorer-chart', 'No data available for the selected criteria.');
+        generateClimateExplorerInsights([], metric);
+        return;
+    }
+
+    if (!dataToPlot.some(d => Number.isFinite(d[metric]))) {
+        showEmptyChart('climate-explorer-chart', 'No data available for the selected metric.');
+        generateClimateExplorerInsights([], metric);
         return;
     }
 
@@ -1404,21 +1408,26 @@ function initializeCountryCompare() {
         countryB.selectedIndex = 1;
     }
 
-    compareBtn.addEventListener('click', updateCountryCompare);
+    compareBtn.addEventListener('click', () => updateCountryCompare());
 
     updateCountryCompare();
 }
 
-function updateCountryCompare() {
-    const cA = document.getElementById('cc-country-a').value;
-    const cB = document.getElementById('cc-country-b').value;
-    const metric = document.getElementById('cc-metric').value;
+function updateCountryCompare(filters) {
+    if (!filters) {
+        const cA = document.getElementById('cc-country-a').value;
+        const cB = document.getElementById('cc-country-b').value;
+        const metric = document.getElementById('cc-metric').value;
+        filters = { cA, cB, metric };
+        appliedChartFilters.set(updateCountryCompare, filters);
+    }
+    const { cA, cB, metric } = filters;
 
     const dataA = countryData.filter(d => d.country === cA).sort((a, b) => a.year - b.year);
     const dataB = countryData.filter(d => d.country === cB).sort((a, b) => a.year - b.year);
 
     if (dataA.length === 0 || dataB.length === 0) {
-        document.getElementById('country-compare-chart').innerHTML = '<div style="padding: 20px; text-align: center;">Insufficient data for comparison.</div>';
+        showEmptyChart('country-compare-chart', 'Insufficient data for comparison.');
         return;
     }
 
@@ -1756,18 +1765,23 @@ function initializeStatisticalDistribution() {
     });
 
     geoType.dispatchEvent(new Event('change'));
-    renderBtn.addEventListener('click', updateStatisticalDistribution);
+    renderBtn.addEventListener('click', () => updateStatisticalDistribution());
     updateStatisticalDistribution();
 }
 
-function updateStatisticalDistribution() {
-    const geoType = document.getElementById('sd-geo-type').value;
-    const geoValue = document.getElementById('sd-geo-value').value;
-    const p1Start = parseInt(document.getElementById('sd-period1-start').value);
-    const p1End = parseInt(document.getElementById('sd-period1-end').value);
-    const p2Start = parseInt(document.getElementById('sd-period2-start').value);
-    const p2End = parseInt(document.getElementById('sd-period2-end').value);
-    const plotType = document.getElementById('sd-plot-type').value;
+function updateStatisticalDistribution(filters) {
+    if (!filters) {
+        const geoType = document.getElementById('sd-geo-type').value;
+        const geoValue = document.getElementById('sd-geo-value').value;
+        const p1Start = parseInt(document.getElementById('sd-period1-start').value);
+        const p1End = parseInt(document.getElementById('sd-period1-end').value);
+        const p2Start = parseInt(document.getElementById('sd-period2-start').value);
+        const p2End = parseInt(document.getElementById('sd-period2-end').value);
+        const plotType = document.getElementById('sd-plot-type').value;
+        filters = { geoType, geoValue, p1Start, p1End, p2Start, p2End, plotType };
+        appliedChartFilters.set(updateStatisticalDistribution, filters);
+    }
+    const { geoType, geoValue, p1Start, p1End, p2Start, p2End, plotType } = filters;
 
     let sourceData = [];
     if (geoType === 'global') {
@@ -1783,8 +1797,10 @@ function updateStatisticalDistribution() {
     const p1Data = validData.filter(d => d.year >= p1Start && d.year <= p1End).map(d => d.anomaly);
     const p2Data = validData.filter(d => d.year >= p2Start && d.year <= p2End).map(d => d.anomaly);
 
+    const regTbody = document.getElementById('sd-regression-tbody');
     if (p1Data.length === 0 && p2Data.length === 0) {
-        document.getElementById('sd-distribution-chart').innerHTML = '<div style="padding: 20px; text-align: center;">No anomaly data available for both periods.</div>';
+        regTbody?.replaceChildren();
+        showEmptyChart('sd-distribution-chart', 'No anomaly data available for both periods.');
         return;
     }
 
@@ -1887,7 +1903,6 @@ function updateStatisticalDistribution() {
     const reg1 = calcRegression(p1Pts);
     const reg2 = calcRegression(p2Pts);
 
-    const regTbody = document.getElementById('sd-regression-tbody');
     if (regTbody) {
         regTbody.innerHTML = `
             <tr style="border-bottom: 1px solid var(--border-subtle);">
@@ -1918,22 +1933,27 @@ function updateStatisticalDistribution() {
 function initializeSeasonalClimateExplorer() {
     const renderBtn = document.getElementById('se-render-btn');
     if (!renderBtn || !document.getElementById('se-seasonal-chart')) return;
-    renderBtn.addEventListener('click', updateSeasonalClimateExplorer);
+    renderBtn.addEventListener('click', () => updateSeasonalClimateExplorer());
     updateSeasonalClimateExplorer();
 }
 
-function updateSeasonalClimateExplorer() {
-    const seasons = ['Winter', 'Spring', 'Summer', 'Autumn'];
-    const selectedSeasons = seasons.filter(s => document.getElementById(`se-chk-${s.toLowerCase()}`).checked);
+function updateSeasonalClimateExplorer(filters) {
+    if (!filters) {
+        const seasons = ['Winter', 'Spring', 'Summer', 'Autumn'];
+        const selectedSeasons = seasons.filter(s => document.getElementById(`se-chk-${s.toLowerCase()}`).checked);
+        filters = { selectedSeasons };
+        appliedChartFilters.set(updateSeasonalClimateExplorer, filters);
+    }
+    const { selectedSeasons } = filters;
 
     if (selectedSeasons.length === 0) {
-        document.getElementById('se-seasonal-chart').innerHTML = '<div style="padding: 20px; text-align: center;">Please select at least one season.</div>';
+        showEmptyChart('se-seasonal-chart', 'Please select at least one season.');
         document.getElementById('se-stats-container').innerHTML = '';
         return;
     }
 
-    if (!window.seasonalTsData || window.seasonalTsData.length === 0) {
-        document.getElementById('se-seasonal-chart').innerHTML = '<div style="padding: 20px; text-align: center;">Seasonal time series data is not available. Please run the data pipeline.</div>';
+    if (seasonalTsData.length === 0) {
+        showEmptyChart('se-seasonal-chart', 'Seasonal time series data is not available. Please run the data pipeline.');
         return;
     }
 
@@ -2045,7 +2065,7 @@ function initializeDataQualityPanel() {
 }
 
 function updateDataQualityPanel() {
-    if (!window.countryData || countryData.length === 0) return;
+    if (countryData.length === 0) return;
 
     // 1. Coverage over time (Countries with data per year)
     const yearCoverage = {};
@@ -2233,7 +2253,8 @@ function updateDecadeAnalysis() {
     let html = '';
     Object.keys(decades).sort().forEach(dec => {
         const pts = decades[dec];
-        const mTemp = pts.some(d => d.temperature !== null) ? mean(pts.filter(d => d.temperature !== null).map(d => d.temperature)).toFixed(3) : 'N/A';
+        const temperatures = pts.map(d => d.temperature).filter(Number.isFinite);
+        const mTemp = temperatures.length ? mean(temperatures).toFixed(3) : 'N/A';
         const mAnom = mean(pts.map(d => d.anomaly));
         const vAnom = variance(pts.map(d => d.anomaly), mAnom).toFixed(3);
 
@@ -2357,17 +2378,22 @@ function initializeClimateVolatility() {
         }
     });
 
-    document.getElementById('cv-calc-btn').addEventListener('click', updateClimateVolatility);
+    document.getElementById('cv-calc-btn').addEventListener('click', () => updateClimateVolatility());
 
     geoType.dispatchEvent(new Event('change'));
     updateClimateVolatility();
 }
 
-function updateClimateVolatility() {
-    const geoType = document.getElementById('cv-geo-type').value;
-    const geoValue = document.getElementById('cv-geo-value').value;
-    const startYear = parseInt(document.getElementById('cv-start-year').value);
-    const endYear = parseInt(document.getElementById('cv-end-year').value);
+function updateClimateVolatility(filters) {
+    if (!filters) {
+        const geoType = document.getElementById('cv-geo-type').value;
+        const geoValue = document.getElementById('cv-geo-value').value;
+        const startYear = parseInt(document.getElementById('cv-start-year').value);
+        const endYear = parseInt(document.getElementById('cv-end-year').value);
+        filters = { geoType, geoValue, startYear, endYear };
+        appliedChartFilters.set(updateClimateVolatility, filters);
+    }
+    const { geoType, geoValue, startYear, endYear } = filters;
 
     let data = [];
     if (geoType === 'global') data = globalData;
@@ -2585,8 +2611,7 @@ function generateClimateExplorerInsights(data, metric) {
 function exportClimateExplorerData() {
     const geoType = document.getElementById('ce-geo-type').value;
     const geoValue = document.getElementById('ce-geo-value').value;
-    const startYear = parseInt(document.getElementById('ce-start-year').value);
-    const endYear = parseInt(document.getElementById('ce-end-year').value);
+    const { startYear, endYear } = getClimateExplorerYearRange();
 
     let sourceData = [];
     if (geoType === 'global') {
@@ -2647,29 +2672,17 @@ function refreshAllCharts() {
         if (continentData && continentData.length > 0 && document.getElementById("continentChart")) {
             createContinentChart();
         }
-        if (document.getElementById('climate-explorer-chart')) {
-            updateClimateExplorerChart();
-        }
-        if (document.getElementById('country-compare-chart')) {
-            updateCountryCompare();
-        }
         if (document.getElementById('cp-timeseries-chart')) {
             updateCountryProfile();
-        }
-        if (document.getElementById('sd-distribution-chart')) {
-            updateStatisticalDistribution();
-        }
-        if (document.getElementById('se-seasonal-chart')) {
-            updateSeasonalClimateExplorer();
         }
         if (document.getElementById('dq-coverage-chart')) {
             updateDataQualityPanel();
         }
+        for (const [render, filters] of appliedChartFilters) {
+            render(filters);
+        }
         if (document.getElementById('anomaly-heatmap-chart')) {
             updateAnomalyHeatmap();
-        }
-        if (document.getElementById('climate-volatility-chart')) {
-            updateClimateVolatility();
         }
     } catch (err) {
         console.warn("[Plotly Theme Sync]", err);

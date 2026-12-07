@@ -18,18 +18,15 @@
     <!-- Anti-FOUC Theme Script -->
     <script>
         (function() {
+            var savedTheme;
             try {
-                var savedTheme = localStorage.getItem('global_vision_theme');
-                if (savedTheme === 'dark' || savedTheme === 'light') {
-                    document.documentElement.setAttribute('data-theme', savedTheme);
-                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                } else {
-                    document.documentElement.setAttribute('data-theme', 'light');
-                }
+                savedTheme = localStorage.getItem('global_vision_theme');
             } catch (e) {
-                document.documentElement.setAttribute('data-theme', 'light');
+                // Use the system preference if storage is unavailable.
             }
+            var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (prefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
 
@@ -40,81 +37,27 @@
     <script type="module" src="theme.js"></script>
     <script type="module" src="analytics.js"></script>
 </head>
-<body>
-
-    <!-- NAVIGATION -->
-    <nav class="navbar" aria-label="Main Navigation">
-        <a href="index.html" class="nav-brand">Global<i>.</i>Vision</a>
-        <div class="nav-links">
-            <a href="index.html">Dashboard</a>
-            <a href="faq.html">FAQ</a>
-            <a href="contact.html">Contact</a>
-            <a href="privacy.html">Privacy</a>
-        </div>
-        <div class="nav-controls">
-            <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme (Editorial Night)" aria-pressed="false" title="Switch theme">
-                <span class="theme-toggle-icon" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                </span>
-                <span class="theme-toggle-label">Dark</span>
+<body class="climate-dashboard support-page">
+    <a class="dashboard-skip" href="#main-content">Skip to content</a>
+    <header class="support-header">
+        <div class="support-header-inner">
+            <a class="dashboard-brand" href="index.html"><svg class="dashboard-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9c-2.5-2.7-3.5-5.7-3.5-9s1-6.3 3.5-9Z"/></svg><span>Global Vision</span></a>
+            <nav class="support-nav" aria-label="Main navigation"><a href="index.html">Dashboard</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a></nav>
+            <button id="themeToggle" class="theme-toggle icon-button" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+                <span class="theme-toggle-icon" aria-hidden="true"><svg class="dashboard-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></span>
             </button>
-            <div class="nav-status" aria-label="System status">
-                <div class="status-indicator" style="background-color: var(--accent-green); box-shadow: 0 0 10px var(--accent-green);"></div>
-                <span>DISPATCH CONFIRMED</span>
-            </div>
         </div>
-    </nav>
+    </header>
+    <main id="main-content" class="support-main" tabindex="-1">
 
-    <!-- MAIN CONTENT -->
-    <main class="container" style="min-height: calc(100vh - 180px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-top: 110px; padding-bottom: 3.5rem;">
-        <div style="max-width: 620px; background: var(--bg-surface); border: 1px solid var(--border-subtle); padding: 3rem 2.5rem; border-radius: 8px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); position: relative; overflow: hidden;">
-            <div style="position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent-green);"></div>
-            <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--accent-green); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; color: var(--accent-green); font-size: 1.75rem; font-family: var(--font-mono);">
-                ✓
-            </div>
-
-            <div class="hero-meta-badge" style="color: var(--accent-green); border-color: rgba(16, 185, 129, 0.35); margin-bottom: 1rem;">
-                <span class="status-indicator" style="background-color: var(--accent-green); box-shadow: 0 0 8px var(--accent-green);"></span>
-                Transmission Acknowledged • SLA &lt; 48h
-            </div>
-            <h1 style="font-size: clamp(2rem, 5vw, 2.75rem); margin: 0.5rem 0 1rem; line-height: 1.2;">Scientific Inquiry <i>Received</i></h1>
-            <p class="lead" style="margin: 0 auto 2rem; font-size: 1.05rem; color: var(--text-secondary);">
-                Your transmission has been logged and queued for review. Our climatological research maintainers assess scientific feedback, bug reports, and data requests in sequence.
-            </p>
-
-            <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 1.25rem; margin-bottom: 2rem; text-align: left; font-size: 0.85rem; color: var(--text-secondary);">
-                <p style="margin-bottom: 0.5rem; color: var(--text-primary); font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;">Transmission Details:</p>
-                <ul style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem; line-height: 1.6;">
-                    <li>Confirmation has been dispatched to your provided contact address.</li>
-                    <li>For immediate methodological context, consult the <a href="faq.html" style="color: var(--accent-primary); text-decoration: underline;">FAQ documentation</a>.</li>
-                    <li>Raw tabular data extracts can be queried and analyzed in the live dashboard.</li>
-                </ul>
-            </div>
-
-            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-                <a href="index.html" class="primary-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
-                    <span>←</span> Return to Dashboard
-                </a>
-                <a href="faq.html" class="control-btn" style="text-decoration: none;">View FAQ</a>
-            </div>
-        </div>
+        <section class="support-card support-message">
+            <span class="support-message-mark" aria-hidden="true"><svg class="dashboard-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
+            <div class="support-heading"><h1>Message sent</h1><p>Thanks for contacting Global Vision.</p></div>
+            <a class="control-btn icon-button" href="index.html" aria-label="Back to dashboard" title="Back to dashboard"><svg class="dashboard-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 6-6 6 6 6m-6-6h13"/></svg></a>
+        </section>
     </main>
-
-    <!-- FOOTER -->
-    <footer>
-        <div class="container">
-            <p style="font-family: var(--font-heading); font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--text-primary);">
-                Global<span style="color: var(--accent-primary);">.</span>Vision
-            </p>
-            <p style="margin-bottom: 1rem;">Historical Land Surface Temperature Analysis (1750–2015) · Data Source: Berkeley Earth</p>
-            <div style="display: flex; justify-content: center; gap: 1.5rem; font-size: 0.875rem;">
-                <a href="index.html" style="color: var(--text-secondary); text-decoration: none;">Dashboard</a>
-                <a href="faq.html" style="color: var(--text-secondary); text-decoration: none;">FAQ</a>
-                <a href="contact.html" style="color: var(--text-secondary); text-decoration: none;">Contact</a>
-                <a href="privacy.html" style="color: var(--text-secondary); text-decoration: none;">Privacy Policy</a>
-            </div>
-        </div>
+    <footer class="support-footer">
+        <a href="https://berkeleyearth.org/data/">Berkeley Earth data</a>
     </footer>
-
 </body>
 </html>

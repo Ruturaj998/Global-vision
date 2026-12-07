@@ -132,7 +132,7 @@ The repository includes a GitHub Actions workflow (`.github/workflows/deploy.yml
 ### Deployment Setup Steps
 
 1. **Enable GitHub Pages**:
-   - Go to your repository on GitHub: `https://github.com/<username>/Global-Vision`.
+   - Go to your repository on GitHub: `https://github.com/<username>/Global-vision`.
    - Navigate to **Settings** → **Pages**.
    - Under **Build and deployment** → **Source**, select **GitHub Actions**.
 2. **Push to `main`**:
@@ -140,9 +140,9 @@ The repository includes a GitHub Actions workflow (`.github/workflows/deploy.yml
 3. **Verify the Site URL**:
    - For standard GitHub Pages project sites, your site will be live at:
      ```
-     https://<username>.github.io/Global-Vision/
+     https://<username>.github.io/Global-vision/
      ```
-   - Vite is configured to automatically set the base path to `/Global-Vision/` during production builds. If you configure a custom domain (e.g. `https://globalvision.org`), set `VITE_BASE_PATH=/` in your environment or repository secrets.
+   - Vite is configured to automatically set the base path to `/Global-vision/` during production builds. If you configure a custom domain (e.g. `https://globalvision.org`), set `VITE_BASE_PATH=/` in your environment or repository secrets.
 
 ---
 
@@ -186,7 +186,7 @@ Global Vision includes a production-only, privacy-conscious Google Analytics 4 i
 1. **Create a GA4 Property**:
    - Visit [analytics.google.com](https://analytics.google.com) and create or select your Analytics account.
    - Under **Admin** → **Data Streams**, select **Web**.
-   - Enter your website URL (`https://<username>.github.io/Global-Vision/`) and Stream Name.
+   - Enter your website URL (`https://<username>.github.io/Global-vision/`) and Stream Name.
    - Copy your **Measurement ID** (formatted as `G-XXXXXXXXXX`).
 2. **Configure the Environment Variable**:
    - Vite environment variables must be supplied at **build time**:
@@ -214,7 +214,7 @@ Global Vision generates a search-engine-ready site with static metadata and an X
 1. Open [Google Search Console](https://search.google.com/search-console).
 2. Choose **URL prefix** and enter your production site URL:
    ```
-   https://<username>.github.io/Global-Vision/
+   https://<username>.github.io/Global-vision/
    ```
 3. **Complete Ownership Verification**:
    - **Method A (HTML Tag)**: Copy the verification meta tag provided by Google and paste it into the `<head>` of `dashboard/index.html`, rebuild, and deploy.
@@ -239,7 +239,7 @@ Global Vision generates a search-engine-ready site with static metadata and an X
 - **Duplicate Prevention**: Aggregates average temperatures grouping by strictly unique `(Country, Year)` and `(Country, Year, Season)` tuples.
 - **Continent Exclusion**: Geographic aggregate regions (e.g., "Africa", "Asia") present in raw source tables are excluded from country-level datasets to prevent double-counting.
 - **Year-over-Year (YoY) Change**: Explicitly calculates differences between *consecutive* observation years only. If there is a gap in records, YoY change is safely omitted rather than comparing non-adjacent years.
-- **Missing Data Handling**: Temperatures are interpolated via linear interpolation limited to a maximum of 12 consecutive months. Station years without sufficient confidence are dropped.
+- **Missing Data Handling**: Linear interpolation can fill the first 12 missing months of an internal gap. Any remaining months in that gap stay missing. Station years without sufficient confidence are dropped.
 
 ### Statistical Validity
 - Linear regression models on the backend utilize `scipy.stats.linregress` and frontend dynamic models compute exact Sum of Squares to produce standard R², Sample Size (N), Slope, and Warming Rates per Decade.

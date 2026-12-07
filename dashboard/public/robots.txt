@@ -3,4 +3,4 @@ Allow: /
 Disallow: /thank-you.html
 Disallow: /Global-Vision/thank-you.html
 
-Sitemap: https://ruturaj998.github.io/Global-Vision/sitemap.xml
+Sitemap: https://ruturaj998.github.io/Global-vision/sitemap.xml

@@ -7,6 +7,13 @@
     <meta name="description" content="The requested page could not be found on Global Vision. Return to the climate dashboard to explore global temperature records and anomalies.">
     <meta name="robots" content="noindex, follow">
 
+    <base href="%BASE_URL%">
+    <script>
+        // The source dashboard can also be served directly without a Vite build.
+        var base = document.querySelector('base');
+        if (!base.getAttribute('href').startsWith('/')) base.setAttribute('href', '/');
+    </script>
+
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
@@ -18,18 +25,15 @@
     <!-- Anti-FOUC Theme Script -->
     <script>
         (function() {
+            var savedTheme;
             try {
-                var savedTheme = localStorage.getItem('global_vision_theme');
-                if (savedTheme === 'dark' || savedTheme === 'light') {
-                    document.documentElement.setAttribute('data-theme', savedTheme);
-                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                } else {
-                    document.documentElement.setAttribute('data-theme', 'light');
-                }
+                savedTheme = localStorage.getItem('global_vision_theme');
             } catch (e) {
-                document.documentElement.setAttribute('data-theme', 'light');
+                // Use the system preference if storage is unavailable.
             }
+            var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : (prefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
 
@@ -40,92 +44,27 @@
     <script type="module" src="theme.js"></script>
     <script type="module" src="analytics.js"></script>
 </head>
-<body>
-
-    <!-- NAVIGATION -->
-    <nav class="navbar" aria-label="Main Navigation">
-        <a href="index.html" class="nav-brand">Global<i>.</i>Vision</a>
-        <div class="nav-links">
-            <a href="index.html">Dashboard</a>
-            <a href="faq.html">FAQ</a>
-            <a href="contact.html">Contact</a>
-            <a href="privacy.html">Privacy</a>
-        </div>
-        <div class="nav-controls">
-            <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark theme (Editorial Night)" aria-pressed="false" title="Switch theme">
-                <span class="theme-toggle-icon" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                </span>
-                <span class="theme-toggle-label">Dark</span>
+<body class="climate-dashboard support-page">
+    <a class="dashboard-skip" href="#main-content">Skip to content</a>
+    <header class="support-header">
+        <div class="support-header-inner">
+            <a class="dashboard-brand" href="index.html"><svg class="dashboard-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9c-2.5-2.7-3.5-5.7-3.5-9s1-6.3 3.5-9Z"/></svg><span>Global Vision</span></a>
+            <nav class="support-nav" aria-label="Main navigation"><a href="index.html">Dashboard</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a></nav>
+            <button id="themeToggle" class="theme-toggle icon-button" type="button" aria-pressed="false" aria-label="Switch to dark theme" title="Switch to dark theme">
+                <span class="theme-toggle-icon" aria-hidden="true"><svg class="dashboard-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg></span>
             </button>
-            <div class="nav-status" aria-label="System status">
-                <div class="status-indicator" style="background-color: var(--accent-amber); box-shadow: 0 0 10px var(--accent-amber);"></div>
-                <span>ROUTE 404</span>
-            </div>
         </div>
-    </nav>
+    </header>
+    <main id="main-content" class="support-main" tabindex="-1">
 
-    <!-- MAIN CONTENT -->
-    <main class="container" style="min-height: calc(100vh - 180px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-top: 110px; padding-bottom: 3.5rem;">
-        <div style="max-width: 650px; background: var(--bg-surface); border: 1px solid var(--border-subtle); padding: 3rem 2.5rem; border-radius: 8px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); position: relative; overflow: hidden;">
-            <div style="position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent-amber);"></div>
-            <div class="hero-meta-badge" style="color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.35); margin-bottom: 1rem;">
-                <span class="status-indicator" style="background-color: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber);"></span>
-                Telemetry Exception • Coordinate Unmapped
-            </div>
-            <h1 style="font-size: clamp(3rem, 7vw, 5rem); margin: 0.5rem 0 1rem; line-height: 1;">4<i>0</i>4</h1>
-            <p class="lead" style="margin: 0 auto 2rem; font-size: 1.15rem; color: var(--text-secondary);">
-                The page or dataset you requested could not be located. It may have been relocated, renamed, or is currently unavailable.
-            </p>
-
-            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2.5rem;">
-                <a href="index.html" class="primary-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;">
-                    <span>←</span> Return to Dashboard
-                </a>
-                <a href="faq.html" class="control-btn" style="text-decoration: none;">Browse FAQ</a>
-                <a href="contact.html" class="control-btn" style="text-decoration: none;">Contact Support</a>
-            </div>
-
-            <div style="border-top: 1px solid var(--border-subtle); padding-top: 1.5rem; text-align: left;">
-                <span class="eyebrow" style="font-size: 0.7rem;">Quick Links</span>
-                <ul style="list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-top: 0.75rem;">
-                    <li><a href="index.html#overview" style="color: var(--accent-primary); text-decoration: none; font-size: 0.875rem;">→ Global Indicators</a></li>
-                    <li><a href="index.html#climate-explorer" style="color: var(--accent-primary); text-decoration: none; font-size: 0.875rem;">→ Climate Explorer</a></li>
-                    <li><a href="index.html#map" style="color: var(--accent-primary); text-decoration: none; font-size: 0.875rem;">→ Temperature Map</a></li>
-                    <li><a href="privacy.html" style="color: var(--accent-primary); text-decoration: none; font-size: 0.875rem;">→ Privacy Policy</a></li>
-                </ul>
-            </div>
-        </div>
+        <section class="support-card support-message">
+            <span class="support-message-mark" aria-hidden="true">404</span>
+            <div class="support-heading"><h1>Page not found</h1><p>This page may have moved or the link may be incorrect.</p></div>
+            <a class="control-btn icon-button" href="index.html" aria-label="Back to dashboard" title="Back to dashboard"><svg class="dashboard-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 6-6 6 6 6m-6-6h13"/></svg></a>
+        </section>
     </main>
-
-    <!-- FOOTER -->
-    <footer>
-        <div class="container">
-            <p style="font-family: var(--font-heading); font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--text-primary);">
-                Global<span style="color: var(--accent-primary);">.</span>Vision
-            </p>
-            <p style="margin-bottom: 1rem;">Historical Land Surface Temperature Analysis (1750–2015) · Data Source: Berkeley Earth</p>
-            <div style="display: flex; justify-content: center; gap: 1.5rem; font-size: 0.875rem;">
-                <a href="index.html" style="color: var(--text-secondary); text-decoration: none;">Dashboard</a>
-                <a href="faq.html" style="color: var(--text-secondary); text-decoration: none;">FAQ</a>
-                <a href="contact.html" style="color: var(--text-secondary); text-decoration: none;">Contact</a>
-                <a href="privacy.html" style="color: var(--text-secondary); text-decoration: none;">Privacy Policy</a>
-            </div>
-        </div>
-    <!-- Dynamic base path resolver for GitHub Pages subpath 404 handling -->
-    <script>
-        (function() {
-            var path = window.location.pathname;
-            var isSubpath = path.indexOf('/Global-Vision') === 0;
-            var base = isSubpath ? '/Global-Vision/' : '/';
-            document.querySelectorAll('a').forEach(function(link) {
-                var href = link.getAttribute('href');
-                if (href && !href.startsWith('http') && !href.startsWith('#') && !href.startsWith('mailto:')) {
-                    var cleanHref = href.replace(/^(\.\/|\/)/, '');
-                    link.setAttribute('href', base + cleanHref);
-                }
-            });
-        })();
-    </script>
+    <footer class="support-footer">
+        <a href="https://berkeleyearth.org/data/">Berkeley Earth data</a>
+    </footer>
 </body>
 </html>

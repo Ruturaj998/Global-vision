@@ -11,6 +11,7 @@
  */
 
 const THEME_STORAGE_KEY = 'global_vision_theme';
+let manualTheme;
 
 const MOON_ICON = `
 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -31,6 +32,11 @@ const SUN_ICON = `
 </svg>`;
 
 export function getPreferredTheme() {
+    return getManualTheme() || systemTheme();
+}
+
+function getManualTheme() {
+    if (manualTheme) return manualTheme;
     try {
         const stored = localStorage.getItem(THEME_STORAGE_KEY);
         if (stored === 'light' || stored === 'dark') {
@@ -40,6 +46,9 @@ export function getPreferredTheme() {
         // LocalStorage access may be restricted in some sandbox environments
     }
 
+}
+
+function systemTheme() {
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         return 'dark';
     }
@@ -56,6 +65,7 @@ export function setTheme(theme, persist = true) {
     document.documentElement.setAttribute('data-theme', validTheme);
 
     if (persist) {
+        manualTheme = validTheme;
         try {
             localStorage.setItem(THEME_STORAGE_KEY, validTheme);
         } catch (e) {
@@ -83,7 +93,7 @@ export function updateToggleButtons(currentTheme) {
     buttons.forEach(btn => {
         const isDark = currentTheme === 'dark';
         btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-        btn.setAttribute('aria-label', isDark ? 'Switch to light theme (Editorial Paper)' : 'Switch to dark theme (Editorial Night)');
+        btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
         btn.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
 
         const iconContainer = btn.querySelector('.theme-toggle-icon');
@@ -123,11 +133,7 @@ export function initTheme() {
     // Listen to OS prefers-color-scheme changes if user hasn't explicitly set a preference
     if (window.matchMedia) {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-            try {
-                if (!localStorage.getItem(THEME_STORAGE_KEY)) {
-                    setTheme(e.matches ? 'dark' : 'light', false);
-                }
-            } catch (err) {
+            if (!getManualTheme()) {
                 setTheme(e.matches ? 'dark' : 'light', false);
             }
         });

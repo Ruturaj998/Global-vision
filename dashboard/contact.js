@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const honeypotInput = document.getElementById('gotchaField');
 
     // Endpoint resolution: environment variable or form action fallback
-    const configuredEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
+    const configuredEndpoint = import.meta.env?.VITE_FORMSPREE_ENDPOINT;
     const formAction = form.getAttribute('action');
     const endpoint = (configuredEndpoint && configuredEndpoint !== 'https://formspree.io/f/YOUR_FORM_ID')
         ? configuredEndpoint
@@ -32,6 +32,16 @@ document.addEventListener('DOMContentLoaded', () => {
         alertBox.className = `form-alert alert-${type}`;
         alertBox.style.display = 'block';
         alertBox.focus();
+    }
+
+    function setSending(sending) {
+        submitBtn.disabled = sending;
+        submitBtn.setAttribute('aria-busy', String(sending));
+        const label = sending ? 'Sending message' : 'Send message';
+        submitBtn.setAttribute('aria-label', label);
+        submitBtn.title = label;
+        submitBtn.querySelector('[data-send-icon]').hidden = sending;
+        submitBtn.querySelector('[data-sending-icon]').hidden = !sending;
     }
 
     function clearAlert() {
@@ -82,14 +92,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 3. Check for placeholder endpoint
         if (!endpoint || endpoint.includes('YOUR_FORM_ID')) {
-            showAlert('The contact form endpoint is not yet configured. Please configure VITE_FORMSPREE_ENDPOINT or update the form action with your verified Formspree ID.');
+            showAlert('The contact form is currently unavailable.');
             return;
         }
 
         // 4. Lock UI to prevent duplicate submission
-        const originalBtnText = submitBtn.innerHTML;
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span>⏳</span> Transmitting Message...';
+        setSending(true);
 
         try {
             const payload = {
@@ -126,14 +134,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Use default errorMsg
                 }
                 showAlert(`Delivery error (${response.status}): ${errorMsg}`);
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnText;
+                setSending(false);
             }
         } catch (error) {
             console.error('Contact submission network error:', error);
             showAlert('Network error: Unable to reach the form service. Please check your internet connection or try again later.');
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = originalBtnText;
+            setSending(false);
         }
     });
+    submitBtn.disabled = false;
 });
